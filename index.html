@@ -3,30 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ama — Study AI</title>
+  <title>Welcome to Aman website enjoy</title>
   <style>
     :root {
-      --bg: #070b10;
-      --panel: #0e1621;
-      --panel-2: #131e2d;
-      --cyan: #00f0ff;
-      --cyan-dim: rgba(0, 240, 255, 0.16);
-      --cyan-glow: 0 0 18px rgba(0, 240, 255, 0.25);
-      --text: #eaf6ff;
-      --muted: #8aa4b8;
-      --border: rgba(0, 240, 255, 0.22);
-      --danger: #ff5c7a;
+      --bg: #05080f;
+      --surface: rgba(13, 20, 34, 0.82);
+      --surface-solid: #0d1422;
+      --surface-elevated: #141f35;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-border: rgba(16, 185, 129, 0.32);
+      --ok-text: #6ee7b7;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top, #0d1d2b 0%, var(--bg) 60%);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 35% at 85% 15%, rgba(129, 140, 248, 0.12), transparent 60%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
       color: var(--text);
       min-height: 100dvh;
       display: flex;
@@ -36,15 +45,22 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: rgba(7, 11, 16, 0.88);
-      backdrop-filter: blur(12px);
+      z-index: 20;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 11px 16px;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -53,32 +69,57 @@
       gap: 10px;
     }
 
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.24));
+      border: 1px solid var(--border-glow);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .brand h1 {
-      font-size: 1.1rem;
-      letter-spacing: 0.4px;
-      color: var(--cyan);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .pill.free {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
     }
 
     .brand p {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--muted);
-    }
-
-    .owner-tag {
-      color: var(--cyan);
-      font-weight: 600;
+      margin-top: 1px;
     }
 
     .header-actions {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -86,199 +127,269 @@
     button {
       cursor: pointer;
       border: 1px solid var(--border);
-      background: var(--panel-2);
+      background: var(--surface-solid);
       color: var(--text);
       border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 0.82rem;
-      transition: 0.15s ease;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    button:hover {
-      border-color: var(--cyan);
-      box-shadow: var(--cyan-glow);
+    button:hover:not(:disabled) {
+      border-color: var(--border-glow);
+      background: var(--surface-elevated);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     button.primary {
-      background: var(--cyan);
-      color: #041016;
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #03111c;
       font-weight: 700;
-      border-color: var(--cyan);
+      border-color: transparent;
     }
 
-    button.primary:hover {
-      filter: brightness(1.08);
-    }
-
-    button.active {
-      border-color: var(--cyan);
-      background: var(--cyan-dim);
-      color: var(--cyan);
-    }
-
-    .status-banner {
-      font-size: 0.78rem;
-      padding: 7px 16px;
-      background: var(--cyan-dim);
-      border-bottom: 1px solid var(--border);
-      color: var(--cyan);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .status-banner.warn {
-      background: rgba(255, 92, 122, 0.14);
-      border-bottom-color: rgba(255, 92, 122, 0.35);
-      color: #ff9eb0;
-    }
-
-    .music-bar {
-      display: none;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-    }
-
-    .music-bar.open {
-      display: block;
-    }
-
-    .music-inner {
-      max-width: 820px;
-      margin: 0 auto;
+    .sub-header {
+      max-width: 920px;
+      width: 100%;
+      margin: 10px auto 0;
+      padding: 0 16px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .music-controls {
-      display: flex;
-      align-items: center;
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    select,
-    input[type="range"] {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.82rem;
+      padding: 5px;
+      border-radius: 13px;
     }
 
-    input[type="range"] {
-      padding: 0;
-      accent-color: var(--cyan);
-      max-width: 110px;
+    .mode-btn {
+      justify-content: center;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: transparent;
+      border-color: transparent;
+      font-weight: 600;
     }
 
-    .music-meta {
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.2));
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--text);
+    }
+
+    .status-card {
+      font-size: 0.76rem;
+      padding: 8px 13px;
+      border-radius: 11px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
       flex-wrap: wrap;
-      font-size: 0.78rem;
-      color: var(--muted);
+      gap: 8px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
     }
 
-    .file-label {
-      cursor: pointer;
-      border: 1px dashed var(--cyan);
-      color: var(--cyan);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
+    .status-card.info {
+      border-color: rgba(56, 189, 248, 0.3);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     main {
       flex: 1;
       width: 100%;
-      max-width: 820px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       overflow-y: auto;
     }
 
+    .hero-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-card h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .timer-pill {
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .hero-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-top: 2px;
+    }
+
     .msg {
-      max-width: 88%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 0.94rem;
+      max-width: min(85%, 680px);
+      padding: 12px 15px;
+      border-radius: 15px;
+      line-height: 1.55;
+      font-size: 0.92rem;
       white-space: pre-wrap;
       word-wrap: break-word;
     }
 
     .msg.user {
-      align-self: flex-end;
-      background: var(--cyan-dim);
-      border: 1px solid var(--cyan);
-      color: var(--text);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.42);
       border-bottom-right-radius: 4px;
     }
 
     .msg.bot {
-      align-self: flex-start;
-      background: var(--panel);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      box-shadow: var(--cyan-glow);
       border-bottom-left-radius: 4px;
     }
 
     .composer {
       position: sticky;
       bottom: 0;
-      background: rgba(7, 11, 16, 0.94);
-      backdrop-filter: blur(12px);
+      z-index: 15;
+      background: rgba(5, 8, 15, 0.85);
+      backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 11px 16px;
     }
 
     .composer-inner {
-      max-width: 820px;
+      max-width: 920px;
       margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 10px 8px 14px;
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: flex-end;
+    }
+
+    .composer-inner:focus-within {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
     }
 
     textarea {
       flex: 1;
       resize: none;
-      min-height: 44px;
+      min-height: 38px;
       max-height: 130px;
-      background: var(--panel);
+      background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
+      border: none;
+      padding: 6px 0;
+      font-size: 0.93rem;
       outline: none;
-    }
-
-    textarea:focus {
-      border-color: var(--cyan);
-      box-shadow: var(--cyan-glow);
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(2, 6, 14, 0.76);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 30;
+      z-index: 40;
     }
 
     .modal-backdrop.open {
@@ -287,123 +398,155 @@
 
     .modal {
       width: 100%;
-      max-width: 520px;
-      background: var(--panel);
-      border: 1px solid var(--cyan);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: var(--cyan-glow);
+      max-width: 530px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
       max-height: 88dvh;
       overflow-y: auto;
     }
 
     .modal h2 {
       font-size: 1.05rem;
-      color: var(--cyan);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .modal-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
 
     label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       display: block;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      font-weight: 500;
     }
 
     input[type="password"],
     input[type="text"],
+    input[type="email"],
     .modal textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 11px;
+      padding: 10px 12px;
       font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus,
+    .modal textarea:focus {
+      border-color: var(--accent);
     }
 
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="dot"></div>
-      <div>
-        <h1>Ama AI</h1>
-        <p>Owner: <span id="ownerDisplay" class="owner-tag">Aman Kumar</span> • Hinglish Study Buddy</p>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-badge">A</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 id="headerBrandName">Ama AI</h1>
+            <span class="pill free">Free Access</span>
+            <span id="accountBadge" class="pill">Guest (No Login Required)</span>
+          </div>
+          <p id="headerSubName">Welcome to Aman website enjoy</p>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <button id="toggleMusicBtn" type="button">🎵 Music</button>
-      <button id="clearChatBtn" type="button">Clear</button>
-      <button id="openSetupBtn" class="primary" type="button">⚙️ Setup</button>
+
+      <div class="header-actions">
+        <button id="openLoginBtn" type="button">✉️ Gmail (Optional)</button>
+        <button id="clearChatBtn" type="button">Clear</button>
+        <button id="openSetupBtn" class="primary" type="button">⚙️ Setup</button>
+      </div>
     </div>
   </header>
 
-  <div id="musicBar" class="music-bar">
-    <div class="music-inner">
-      <div class="music-controls">
-        <button id="playPauseBtn" class="primary" type="button">▶ Play</button>
-        <select id="trackSelect" aria-label="Select Music Track">
-          <option value="lofi">Lo-Fi Focus Synth</option>
-          <option value="ambient">Calm Study Pad</option>
-          <option value="pulse">Alpha Focus Pulse</option>
-          <option value="custom" disabled>Custom Audio File</option>
-        </select>
-        <label for="volumeSlider" style="margin:0;">Vol</label>
-        <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.35" />
-      </div>
-      <div class="music-meta">
-        <span id="musicStatus">Music: Stopped</span>
-        <label class="file-label" for="audioFileInput">📁 Apna Audio / MP3 Chuno</label>
-        <input id="audioFileInput" type="file" accept="audio/*" hidden />
-      </div>
+  <div class="sub-header">
+    <div class="mode-switch" role="tablist">
+      <button id="tabStudy" class="mode-btn active" type="button" role="tab">📚 Ama Study Buddy</button>
+      <button id="tabAssistant" class="mode-btn" type="button" role="tab">🤖 AI Assistant</button>
+    </div>
+
+    <div id="statusCard" class="status-card">
+      <span id="statusText">Free Mode Active — Bina API key ya login ke bhi turant chat kar sakte ho.</span>
+      <span id="memBadge">Memory: Empty</span>
     </div>
   </div>
 
-  <div id="statusBar" class="status-banner warn">
-    <span id="statusText">API key set nahi hai — upar ⚙️ Setup par tap karke apni Gemini API key daalo.</span>
-    <span id="memBadge">Memory: Empty</span>
-  </div>
+  <main id="mainArea">
+    <section class="hero-card">
+      <div class="hero-top">
+        <h2 id="rotatingBannerTitle">Welcome to Aman website enjoy</h2>
+        <span class="timer-pill">Auto Name: Every 60s</span>
+      </div>
+      <p id="heroSubtitle">Welcome to Aman website enjoy — Doubts samjho, formulas/PYQs nikalo, aur Memory Box mein syllabus save karo. API key aur Gmail login dono optional hain.</p>
+      <div id="chipsBox" class="chips"></div>
+    </section>
 
-  <main id="chatBox">
-    <div class="msg bot">Namaste Aman Kumar! Main Ama hoon — tumhari exam aur padhai wali dost.
-
-Yahan tum apne doubts, PYQs, formulas, ya chapters ke topics pooch sakte ho. Sabse pehle upar ⚙️ Setup par tap karke apni Gemini API key daal lo, aur padhai ke liye 🎵 Music bhi chala sakte ho!</div>
+    <div id="chatStream" class="chat-stream"></div>
   </main>
 
   <div class="composer">
     <div class="composer-inner">
-      <textarea id="promptInput" rows="1" placeholder="Apna doubt ya topic likho..."></textarea>
-      <button id="sendBtn" class="primary" type="button">Send</button>
+      <textarea id="promptInput" rows="1" placeholder="Kuch bhi likho — bina API key ke bhi kaam karega..."></textarea>
+      <button id="sendBtn" class="primary" type="button">Send ↑</button>
     </div>
   </div>
 
+  <!-- Optional Gmail Login Modal -->
+  <div id="loginModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <h2>✉️ Optional Gmail Profile</h2>
+      <p class="modal-note">Yeh login bilkul optional hai. Tum bina Gmail dale bhi poori website free use kar sakte ho.</p>
+
+      <div>
+        <label for="gmailInput">Gmail Address (Optional)</label>
+        <input id="gmailInput" type="email" placeholder="example@gmail.com" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="logoutGmailBtn" type="button">Continue as Guest</button>
+        <button id="closeLoginBtn" type="button">Cancel</button>
+        <button id="saveGmailBtn" class="primary" type="button">Save Gmail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup & Memory Modal -->
   <div id="setupModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
-      <h2>⚙️ Ama Setup &amp; Memory Box</h2>
+      <h2>⚙️ Setup &amp; Memory Box</h2>
+      <p class="modal-note">API key optional hai—agar aap apni Gemini API key daalenge toh cloud Gemini Flash model chalega, warna free built-in assistant mode kaam karega.</p>
 
       <div>
-        <label for="ownerNameInput">Owner Name</label>
-        <input id="ownerNameInput" type="text" placeholder="Aman Kumar" />
+        <label for="apiKeyInput">Gemini API Key (Optional — sirf is browser mein save hogi)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional: AIza..." autocomplete="off" />
       </div>
 
       <div>
-        <label for="apiKeyInput">Gemini API Key (sirf is browser mein save hogi)</label>
-        <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
-      </div>
-
-      <div>
-        <label for="memoryInput">Memory Box — Syllabus, Chapters, Formulas ya Exam Notes</label>
-        <textarea id="memoryInput" rows="6" placeholder="Yahan apne chapters, formulas, important points ya syllabus paste karo..."></textarea>
+        <label for="memoryInput">Memory Box — Syllabus, Chapters, Formulas ya Notes</label>
+        <textarea id="memoryInput" rows="5" placeholder="Yahan apne syllabus, notes ya important points save karo..."></textarea>
       </div>
 
       <div class="modal-actions">
@@ -414,189 +557,95 @@ Yahan tum apne doubts, PYQs, formulas, ya chapters ke topics pooch sakte ho. Sab
   </div>
 
   <script>
-    const DEFAULT_OWNER = "Aman Kumar";
+    const FIXED_OWNER = "Aman";
     const DEFAULT_API_KEY = "";
-    const OWNER_STORAGE = "ama_owner_name_v1";
+    const GMAIL_STORAGE = "ama_optional_gmail_v1";
     const KEY_STORAGE = "ama_gemini_api_key_v1";
     const MEM_STORAGE = "ama_memory_box_v1";
     const MODEL = "gemini-2.5-flash";
 
-    const chatBox = document.getElementById("chatBox");
+    const ROTATING_NAMES = [
+      { brand: "Ama AI", sub: "Welcome to Aman website enjoy", banner: "Welcome to Aman website enjoy" },
+      { brand: "Aman Study Hub", sub: "Smart Exam & Concept Space", banner: "Aman Study Hub — Seekho & Aage Badho" },
+      { brand: "Nova Study Lab", sub: "Fast Notes, PYQs & AI Helper", banner: "Nova Study Lab — Clean & Focus Mode" },
+      { brand: "Zenith AI Studio", sub: "Study Buddy + AI Assistant", banner: "Zenith AI Studio — Sab Kuch Ek Jagah" },
+      { brand: "Pulse Learning Zone", sub: "Quick Revision & Smart Answers", banner: "Pulse Learning Zone — Enjoy Your Session" }
+    ];
+
+    let nameIndex = 0;
+
+    const headerBrandName = document.getElementById("headerBrandName");
+    const headerSubName = document.getElementById("headerSubName");
+    const rotatingBannerTitle = document.getElementById("rotatingBannerTitle");
+
+    const mainArea = document.getElementById("mainArea");
+    const chatStream = document.getElementById("chatStream");
     const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
+
+    const tabStudy = document.getElementById("tabStudy");
+    const tabAssistant = document.getElementById("tabAssistant");
+    const heroSubtitle = document.getElementById("heroSubtitle");
+    const chipsBox = document.getElementById("chipsBox");
+
     const openSetupBtn = document.getElementById("openSetupBtn");
     const closeSetupBtn = document.getElementById("closeSetupBtn");
     const saveSetupBtn = document.getElementById("saveSetupBtn");
     const setupModal = document.getElementById("setupModal");
-    const ownerDisplay = document.getElementById("ownerDisplay");
-    const ownerNameInput = document.getElementById("ownerNameInput");
+
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+    const saveGmailBtn = document.getElementById("saveGmailBtn");
+    const logoutGmailBtn = document.getElementById("logoutGmailBtn");
+    const loginModal = document.getElementById("loginModal");
+    const gmailInput = document.getElementById("gmailInput");
+    const accountBadge = document.getElementById("accountBadge");
+
     const apiKeyInput = document.getElementById("apiKeyInput");
     const memoryInput = document.getElementById("memoryInput");
-    const statusBar = document.getElementById("statusBar");
+    const statusCard = document.getElementById("statusCard");
     const statusText = document.getElementById("statusText");
     const memBadge = document.getElementById("memBadge");
 
-    const toggleMusicBtn = document.getElementById("toggleMusicBtn");
-    const musicBar = document.getElementById("musicBar");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const trackSelect = document.getElementById("trackSelect");
-    const volumeSlider = document.getElementById("volumeSlider");
-    const musicStatus = document.getElementById("musicStatus");
-    const audioFileInput = document.getElementById("audioFileInput");
+    let currentMode = "study";
+    const histories = {
+      study: [],
+      assistant: []
+    };
 
-    const history = [];
-
-    // --- Music Player State ---
-    let audioCtx = null;
-    let masterGain = null;
-    let synthInterval = null;
-    let isPlaying = false;
-    let customAudioUrl = null;
-    const customAudio = new Audio();
-    customAudio.loop = true;
-
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = parseFloat(volumeSlider.value);
-        masterGain.connect(audioCtx.destination);
+    const MODE_CONFIG = {
+      study: {
+        subtitle: "Welcome to Aman website enjoy — Doubts samjho, formulas/PYQs nikalo, aur Memory Box mein syllabus save karo. API key aur Gmail login dono optional hain.",
+        welcome: "Welcome to Aman website enjoy! Main Ama Study Buddy hoon. Apna chapter, formula ya doubt poochho—bina API key ke bhi basic help mil jayegi.",
+        chips: [
+          { label: "📐 Formulas & Key Points", prompt: "Is topic/chapter ke important formulas aur points short mein samjhao." },
+          { label: "📝 PYQ Practice", prompt: "Exam ke liye 4 important practice questions banao with answers." },
+          { label: "💡 Easy Explanation", prompt: "Is concept ko simple Hinglish mein example ke saath samjhao." }
+        ]
+      },
+      assistant: {
+        subtitle: "Welcome to Aman website enjoy — Daily planning, writing, ideas, coding, ya kisi bhi sawaal ke liye alag AI Assistant. Free access, login aur API key optional.",
+        welcome: "Welcome to Aman website enjoy! Main AI Assistant hoon. Study ke alawa bhi koi plan, message, idea, ya sawaal ho toh bejhijhak poochho!",
+        chips: [
+          { label: "📅 Daily Study & Task Plan", prompt: "Aaj ke liye ek balanced 3-hour study aur task schedule banao." },
+          { label: "✍️ Clear Summary / Draft", prompt: "Mere is topic ya point ko clean aur short points mein likho." },
+          { label: "🚀 Smart Tips", prompt: "Focus aur productivity badhane ke 4 practical tips do." }
+        ]
       }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+    };
+
+    function applyRotatingName() {
+      const item = ROTATING_NAMES[nameIndex % ROTATING_NAMES.length];
+      headerBrandName.textContent = item.brand;
+      headerSubName.textContent = item.sub;
+      rotatingBannerTitle.textContent = item.banner;
+      document.title = item.banner;
+      nameIndex = (nameIndex + 1) % ROTATING_NAMES.length;
     }
 
-    function playSoftTone(freq, duration = 0.7, type = "sine", peakGain = 0.14) {
-      if (!audioCtx || !masterGain) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peakGain, now + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(gain);
-      gain.connect(masterGain);
-
-      osc.start(now);
-      osc.stop(now + duration + 0.03);
-    }
-
-    function startSynthLoop(mode) {
-      stopSynthLoop();
-      ensureAudioContext();
-
-      const lofiNotes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 349.23];
-      const ambientNotes = [196.0, 246.94, 293.66, 220.0, 261.63, 329.63];
-      const pulseNotes = [220.0, 220.0, 277.18, 329.63];
-
-      let step = 0;
-      const intervalMs = mode === "pulse" ? 550 : mode === "lofi" ? 680 : 1200;
-
-      const tick = () => {
-        if (!isPlaying) return;
-        if (mode === "lofi") {
-          playSoftTone(lofiNotes[step % lofiNotes.length], 0.75, "triangle", 0.13);
-        } else if (mode === "ambient") {
-          playSoftTone(ambientNotes[step % ambientNotes.length], 1.4, "sine", 0.14);
-        } else {
-          playSoftTone(pulseNotes[step % pulseNotes.length], 0.5, "sine", 0.12);
-        }
-        step++;
-      };
-
-      tick();
-      synthInterval = setInterval(tick, intervalMs);
-    }
-
-    function stopSynthLoop() {
-      if (synthInterval) {
-        clearInterval(synthInterval);
-        synthInterval = null;
-      }
-    }
-
-    function stopAllMusic() {
-      isPlaying = false;
-      stopSynthLoop();
-      customAudio.pause();
-      playPauseBtn.textContent = "▶ Play";
-      musicStatus.textContent = "Music: Paused";
-    }
-
-    function startCurrentMusic() {
-      const mode = trackSelect.value;
-      const label = trackSelect.options[trackSelect.selectedIndex].text;
-      isPlaying = true;
-      playPauseBtn.textContent = "⏸ Pause";
-
-      if (mode === "custom" && customAudio.src) {
-        stopSynthLoop();
-        customAudio.volume = parseFloat(volumeSlider.value);
-        customAudio.play().catch(() => {});
-        musicStatus.textContent = `Playing: ${label}`;
-      } else {
-        customAudio.pause();
-        startSynthLoop(mode);
-        musicStatus.textContent = `Playing: ${label}`;
-      }
-    }
-
-    toggleMusicBtn.addEventListener("click", () => {
-      musicBar.classList.toggle("open");
-      toggleMusicBtn.classList.toggle("active", musicBar.classList.contains("open"));
-    });
-
-    playPauseBtn.addEventListener("click", () => {
-      if (isPlaying) {
-        stopAllMusic();
-      } else {
-        startCurrentMusic();
-      }
-    });
-
-    trackSelect.addEventListener("change", () => {
-      if (isPlaying) {
-        startCurrentMusic();
-      } else {
-        musicStatus.textContent = `Selected: ${trackSelect.options[trackSelect.selectedIndex].text}`;
-      }
-    });
-
-    volumeSlider.addEventListener("input", () => {
-      const vol = parseFloat(volumeSlider.value);
-      if (masterGain && audioCtx) {
-        masterGain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      }
-      customAudio.volume = vol;
-    });
-
-    audioFileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (customAudioUrl) {
-        URL.revokeObjectURL(customAudioUrl);
-      }
-      customAudioUrl = URL.createObjectURL(file);
-      customAudio.src = customAudioUrl;
-
-      const customOption = trackSelect.querySelector('option[value="custom"]');
-      customOption.disabled = false;
-      customOption.textContent = file.name.slice(0, 28);
-      trackSelect.value = "custom";
-      startCurrentMusic();
-    });
-
-    // --- Owner, Chat & Setup Logic ---
-    function getOwnerName() {
-      return (localStorage.getItem(OWNER_STORAGE) || "").trim() || DEFAULT_OWNER;
+    function getGmail() {
+      return (localStorage.getItem(GMAIL_STORAGE) || "").trim();
     }
 
     function getApiKey() {
@@ -608,94 +657,231 @@ Yahan tum apne doubts, PYQs, formulas, ya chapters ke topics pooch sakte ho. Sab
       return (localStorage.getItem(MEM_STORAGE) || "").trim();
     }
 
-    function updateStatus() {
-      const owner = getOwnerName();
-      ownerDisplay.textContent = owner;
-      document.title = `Ama — ${owner}'s Study AI`;
+    function renderChips() {
+      chipsBox.innerHTML = "";
+      MODE_CONFIG[currentMode].chips.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.type = "button";
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          promptInput.value = item.prompt;
+          promptInput.focus();
+          promptInput.style.height = "auto";
+          promptInput.style.height = `${Math.min(promptInput.scrollHeight, 130)}px`;
+        });
+        chipsBox.appendChild(btn);
+      });
+    }
 
+    function renderStream() {
+      chatStream.innerHTML = "";
+      const list = histories[currentMode];
+      if (list.length === 0) {
+        addMessage("bot", MODE_CONFIG[currentMode].welcome, false);
+        return;
+      }
+      list.forEach((entry) => {
+        const role = entry.role === "user" ? "user" : "bot";
+        const text = entry.parts?.map((p) => p.text || "").join("") || "";
+        addMessage(role, text, false);
+      });
+    }
+
+    function updateUI() {
+      const gmail = getGmail();
       const hasKey = Boolean(getApiKey());
       const memLen = getMemory().length;
+
+      accountBadge.textContent = gmail ? `Gmail: ${gmail}` : "Guest (No Login Required)";
+      heroSubtitle.textContent = MODE_CONFIG[currentMode].subtitle;
+
+      tabStudy.classList.toggle("active", currentMode === "study");
+      tabAssistant.classList.toggle("active", currentMode === "assistant");
 
       memBadge.textContent = memLen > 0 ? `Memory: ${memLen} chars` : "Memory: Empty";
 
       if (hasKey) {
-        statusBar.className = "status-banner";
-        statusText.textContent = `Ready — ${owner} ke liye Ama Gemini Flash se connected hai.`;
+        statusCard.className = "status-card info";
+        statusText.textContent = `Gemini Flash Active (${currentMode === "study" ? "Study Buddy" : "AI Assistant"}) — API key connected.`;
       } else {
-        statusBar.className = "status-banner warn";
-        statusText.textContent = "API key set nahi hai — upar ⚙️ Setup par tap karke apni Gemini API key daalo.";
+        statusCard.className = "status-card";
+        statusText.textContent = `Free Mode Active (${currentMode === "study" ? "Study Buddy" : "AI Assistant"}) — Bina API key ya login ke bhi kaam chal raha hai.`;
       }
+
+      renderChips();
     }
 
-    function addMessage(role, text) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return div;
+    function addMessage(role, text, shouldScroll = true) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      if (role === "bot") {
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = currentMode === "study" ? "AMA" : "AI";
+        row.appendChild(avatar);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = `msg ${role}`;
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      chatStream.appendChild(row);
+      if (shouldScroll) {
+        mainArea.scrollTop = mainArea.scrollHeight;
+      }
+      return bubble;
     }
 
-    function openSetup() {
-      ownerNameInput.value = getOwnerName();
+    function setMode(mode) {
+      currentMode = mode;
+      updateUI();
+      renderStream();
+    }
+
+    tabStudy.addEventListener("click", () => setMode("study"));
+    tabAssistant.addEventListener("click", () => setMode("assistant"));
+
+    openLoginBtn.addEventListener("click", () => {
+      gmailInput.value = getGmail();
+      loginModal.classList.add("open");
+      loginModal.setAttribute("aria-hidden", "false");
+    });
+
+    function closeLoginModal() {
+      loginModal.classList.remove("open");
+      loginModal.setAttribute("aria-hidden", "true");
+    }
+
+    closeLoginBtn.addEventListener("click", closeLoginModal);
+    loginModal.addEventListener("click", (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
+
+    saveGmailBtn.addEventListener("click", () => {
+      localStorage.setItem(GMAIL_STORAGE, gmailInput.value.trim());
+      updateUI();
+      closeLoginModal();
+      addMessage("bot", getGmail() ? `Optional Gmail profile save ho gaya: ${getGmail()}` : "Guest mode active hai—koi login zaroori nahi.");
+    });
+
+    logoutGmailBtn.addEventListener("click", () => {
+      localStorage.removeItem(GMAIL_STORAGE);
+      gmailInput.value = "";
+      updateUI();
+      closeLoginModal();
+      addMessage("bot", "Ab tum Guest mode mein ho—bina login ke sab free features chal rahe hain.");
+    });
+
+    openSetupBtn.addEventListener("click", () => {
       apiKeyInput.value = getApiKey();
       memoryInput.value = getMemory();
       setupModal.classList.add("open");
       setupModal.setAttribute("aria-hidden", "false");
-    }
+    });
 
-    function closeSetup() {
+    function closeSetupModal() {
       setupModal.classList.remove("open");
       setupModal.setAttribute("aria-hidden", "true");
     }
 
-    saveSetupBtn.addEventListener("click", () => {
-      const cleanOwner = ownerNameInput.value.trim() || DEFAULT_OWNER;
-      localStorage.setItem(OWNER_STORAGE, cleanOwner);
-      localStorage.setItem(KEY_STORAGE, apiKeyInput.value.trim());
-      localStorage.setItem(MEM_STORAGE, memoryInput.value.trim());
-      updateStatus();
-      closeSetup();
-      addMessage("bot", `Setup save ho gaya, ${cleanOwner}! Ab poochho kya padhna ya revise karna hai.`);
+    closeSetupBtn.addEventListener("click", closeSetupModal);
+    setupModal.addEventListener("click", (e) => {
+      if (e.target === setupModal) closeSetupModal();
     });
 
-    openSetupBtn.addEventListener("click", openSetup);
-    closeSetupBtn.addEventListener("click", closeSetup);
-    setupModal.addEventListener("click", (e) => {
-      if (e.target === setupModal) closeSetup();
+    saveSetupBtn.addEventListener("click", () => {
+      localStorage.setItem(KEY_STORAGE, apiKeyInput.value.trim());
+      localStorage.setItem(MEM_STORAGE, memoryInput.value.trim());
+      updateUI();
+      closeSetupModal();
+      addMessage("bot", "Setup update ho gaya! Welcome to Aman website enjoy.");
     });
 
     clearChatBtn.addEventListener("click", () => {
-      history.length = 0;
-      chatBox.innerHTML = "";
-      addMessage("bot", `Chat clear ho gayi, ${getOwnerName()}! Naya doubt ya topic poochho.`);
+      histories[currentMode] = [];
+      renderStream();
     });
+
+    function generateFreeLocalReply(userText, mode, memory) {
+      const q = userText.toLowerCase();
+      const memNote = memory
+        ? `\n\n📌 Tumhare Memory Box mein saved notes maujood hain (${memory.length} chars).`
+        : "";
+
+      if (q.includes("formula") || q.includes("definition") || q.includes("chapter")) {
+        return [
+          `"${userText}" ke liye quick study structure:`,
+          "1. Core Concept: Pehle topic ki main definition aur uska meaning 2–3 lines mein clear karo.",
+          "2. Key Terms / Formulas: Zaroori symbols, conditions, aur units ek jagah likho.",
+          "3. Example: Kam se kam 1 solved example karke dekho.",
+          "Tip: Agar detailed AI explanation chahiye toh ⚙️ Setup mein optional Gemini API key daal sakte ho." + memNote
+        ].join("\n");
+      }
+
+      if (q.includes("pyq") || q.includes("question") || q.includes("practice")) {
+        return [
+          "Practice ke liye is tarah taiyari karo:",
+          "• 2 Mark Questions: Direct definition, reason, ya short difference likhne ki practice karo.",
+          "• 3–5 Mark Questions: Step-by-step method, diagram/formula, aur final conclusion ke saath likho.",
+          "Apna specific topic ya question yahan paste karoge toh main uska step-by-step breakdown aur aasan Hinglish answer bana dunga." + memNote
+        ].join("\n");
+      }
+
+      if (mode === "assistant") {
+        return [
+          "AI Assistant — Free Mode:",
+          `Maine tumhara message padha: "${userText}"`,
+          "• Agar tumhe kisi kaam ka plan chahiye, toh goal aur available time batao.",
+          "• Agar kuch likhna ya summarize karna hai, toh rough points paste karo.",
+          "• Agar full cloud AI response chahiye toh ⚙️ Setup mein optional Gemini API key daal sakte ho." + memNote
+        ].join("\n");
+      }
+
+      return [
+        "Ama Study Buddy — Free Mode:",
+        `Tumhara topic: "${userText}"`,
+        "• Sabse pehle iske 3 main points ya rules likho.",
+        "• Phir isse juda ek sawaal khud se solve karke dekho.",
+        "Chaaho toh apna specific doubt likho, ya ⚙️ Setup mein optional Gemini API key add karke full AI answers lo." + memNote
+      ].join("\n");
+    }
 
     async function sendMessage() {
       const text = promptInput.value.trim();
       if (!text) return;
 
       const apiKey = getApiKey();
-      if (!apiKey) {
-        openSetup();
-        return;
-      }
+      const memory = getMemory();
+      const activeHistory = histories[currentMode];
 
       promptInput.value = "";
       promptInput.style.height = "auto";
       addMessage("user", text);
-      history.push({ role: "user", parts: [{ text }] });
+      activeHistory.push({ role: "user", parts: [{ text }] });
+
+      if (!apiKey) {
+        const freeReply = generateFreeLocalReply(text, currentMode, memory);
+        addMessage("bot", freeReply);
+        activeHistory.push({ role: "model", parts: [{ text: freeReply }] });
+        return;
+      }
 
       const thinkingEl = addMessage("bot", "Soch rahi hoon...");
       sendBtn.disabled = true;
 
-      const owner = getOwnerName();
-      const memory = getMemory();
+      const rolePrompt =
+        currentMode === "assistant"
+          ? `Tum ek helpful, clear, aur friendly AI Assistant ho jo ${FIXED_OWNER} ki website par madad karta hai.`
+          : `Tumhara naam Ama hai. Tum ${FIXED_OWNER} ki website par helpful, friendly, exam-focused study assistant ho.`;
+
       const systemInstruction = [
-        `Tumhara naam Ama hai. Tum ${owner} ki helpful, friendly, exam-focused study assistant ho.`,
-        "Hamesha natural Hinglish (Roman Hindi + simple English exam terms) mein jawab do.",
-        "Concepts, definitions, formulas, aur exam answers ko clear, structured aur exam-ready rakho.",
-        memory ? `User ka Memory Box (Syllabus/Notes):\n${memory}` : "User ka Memory Box abhi khali hai."
+        rolePrompt,
+        "Hamesha natural Hinglish (Roman Hindi + simple English terms) mein jawab do.",
+        "Jawab clear, structured, aur useful rakho.",
+        memory ? `User ka Memory Box (Notes/Context):\n${memory}` : "User ka Memory Box abhi khali hai."
       ].join("\n");
 
       try {
@@ -706,7 +892,7 @@ Yahan tum apne doubts, PYQs, formulas, ya chapters ke topics pooch sakte ho. Sab
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               system_instruction: { parts: [{ text: systemInstruction }] },
-              contents: history
+              contents: activeHistory
             })
           }
         );
@@ -723,13 +909,14 @@ Yahan tum apne doubts, PYQs, formulas, ya chapters ke topics pooch sakte ho. Sab
             .trim() || "Koi jawab nahi aaya, dobara try karo.";
 
         thinkingEl.textContent = reply;
-        history.push({ role: "model", parts: [{ text: reply }] });
+        activeHistory.push({ role: "model", parts: [{ text: reply }] });
       } catch (err) {
-        thinkingEl.textContent = `Error aaya: ${err.message}. ⚙️ Setup mein apni API key check karo.`;
-        history.pop();
+        const fallback = generateFreeLocalReply(text, currentMode, memory);
+        thinkingEl.textContent = `(API notice: ${err.message})\n\n${fallback}`;
+        activeHistory.push({ role: "model", parts: [{ text: fallback }] });
       } finally {
         sendBtn.disabled = false;
-        chatBox.scrollTop = chatBox.scrollHeight;
+        mainArea.scrollTop = mainArea.scrollHeight;
       }
     }
 
@@ -747,7 +934,10 @@ Yahan tum apne doubts, PYQs, formulas, ya chapters ke topics pooch sakte ho. Sab
       promptInput.style.height = `${Math.min(promptInput.scrollHeight, 130)}px`;
     });
 
-    updateStatus();
+    applyRotatingName();
+    setInterval(applyRotatingName, 60000);
+    updateUI();
+    renderStream();
   </script>
 </body>
 </html>
