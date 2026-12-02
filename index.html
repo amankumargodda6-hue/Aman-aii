@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Aman website enjoy</title>
+  <title>Welcome to Aman website enjoy — Full Audio Player</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,44 +17,37 @@
       color: #f3f4f6;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
     }
 
-    header {
+    .app {
+      width: 100%;
+      max-width: 560px;
       background: #171a20;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 14px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 14px;
+      height: fit-content;
     }
 
-    header h1 {
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .top h1 {
       font-size: 16px;
       font-weight: 700;
     }
 
-    header p {
-      font-size: 12px;
-      color: #9ca3af;
-      margin-top: 2px;
-    }
-
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status {
-      font-size: 12px;
-      color: #10a37f;
-      font-weight: 600;
-    }
-
-    select, input, button {
+    select, input, button, .pick-btn {
       font-family: inherit;
     }
 
@@ -66,711 +59,218 @@
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
     }
 
-    .layout {
-      flex: 1;
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 16px;
-    }
-
-    aside {
-      background: #171a20;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
+    .card {
+      background: #111317;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      height: fit-content;
     }
 
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: #9ca3af;
-      border: none;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .nav-btn.active {
-      background: #252a34;
-      color: #fff;
-    }
-
-    .pl-box {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .pl-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: #9ca3af;
+    .title {
+      font-size: 15px;
       font-weight: 700;
-      padding: 0 4px;
+      word-break: break-word;
     }
 
-    .pl-form {
+    .status {
+      font-size: 12px;
+      color: #10a37f;
+      font-weight: 600;
+    }
+
+    audio {
+      width: 100%;
+    }
+
+    .row {
       display: flex;
-      gap: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
-    .pl-form input {
+    .pick-btn {
+      background: #10a37f;
+      color: #000;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    input[type="url"] {
       flex: 1;
-      min-width: 0;
-      background: #111317;
+      min-width: 180px;
+      background: #171a20;
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
       outline: none;
     }
 
-    .green-btn {
-      background: #10a37f;
-      color: #000;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .green-btn:hover {
-      background: #12b88f;
-    }
-
-    main {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .search-bar {
-      display: flex;
-      gap: 8px;
-    }
-
-    .search-bar input {
-      flex: 1;
-      background: #171a20;
+    .play-url-btn {
+      background: #232730;
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search-bar input:focus {
-      border-color: #10a37f;
-    }
-
-    .section-heading {
-      font-size: 17px;
+      font-size: 13px;
       font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .song-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .song-card {
-      background: #171a20;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       cursor: pointer;
     }
 
-    .song-card:hover {
-      background: #1e222b;
+    .play-url-btn:hover {
+      background: #2c313d;
     }
 
-    .song-card.active {
-      border-color: #10a37f;
-    }
-
-    .song-info {
-      min-width: 0;
-    }
-
-    .song-title {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .song-card.active .song-title {
-      color: #10a37f;
-    }
-
-    .song-artist {
+    .hint {
       font-size: 12px;
       color: #9ca3af;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .song-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .small-btn {
-      background: #232730;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .small-btn:hover {
-      background: #2e3440;
-    }
-
-    .like-btn.liked {
-      color: #10a37f;
-    }
-
-    footer {
-      background: #171a20;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .player-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .ctrl-btn {
-      background: #232730;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .play-pill {
-      background: #10a37f;
-      color: #000;
-      border: none;
-      border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    input[type="range"] {
-      accent-color: #10a37f;
-      cursor: pointer;
-      width: 150px;
-    }
-
-    .empty-msg {
-      background: #171a20;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 18px;
-      font-size: 13px;
-      color: #9ca3af;
-    }
-
-    @media (max-width: 720px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1 id="bannerTitle">Welcome to Aman website enjoy</h1>
-      <p id="bannerSub">Search karo, playlist banao, aur language change karo.</p>
-    </div>
-    <div class="top-right">
-      <span id="statusText" class="status">Ready</span>
+  <div class="app">
+    <div class="top">
+      <h1 id="headTitle">Welcome to Aman website enjoy</h1>
       <select id="langSelect" aria-label="Language">
         <option value="hinglish">Hinglish</option>
         <option value="hi">हिंदी</option>
         <option value="en">English</option>
       </select>
     </div>
-  </header>
 
-  <div class="layout">
-    <aside>
-      <button id="tabAll" class="nav-btn active" type="button">🎵 All Songs</button>
-      <button id="tabLiked" class="nav-btn" type="button">💚 Liked Songs (0)</button>
+    <div class="card">
+      <div id="statusText" class="status">Full gaana chuno ya direct audio link daalo.</div>
+      <div id="songName" class="title">Koi audio select nahi hai</div>
+      <audio id="audioPlayer" controls></audio>
+    </div>
 
-      <div class="pl-box">
-        <div id="plHeading" class="pl-label">Playlists</div>
-        <form id="plForm" class="pl-form">
-          <input id="plInput" type="text" placeholder="Playlist name..." />
-          <button id="plAddBtn" class="green-btn" type="submit">+</button>
-        </form>
-        <div id="plList" style="display:flex;flex-direction:column;gap:4px;"></div>
+    <div class="card">
+      <div class="row">
+        <label id="pickLabel" class="pick-btn" for="fileInput">📁 Full Gaana Chuno (MP3/Audio)</label>
+        <input id="fileInput" type="file" accept="audio/*" hidden />
       </div>
-    </aside>
 
-    <main>
-      <form id="searchForm" class="search-bar">
-        <input id="searchInput" type="text" placeholder="Song ya singer ka naam likho (e.g. Arijit Singh)..." />
-        <button id="searchBtn" class="green-btn" type="submit">Search</button>
-      </form>
+      <div class="row">
+        <input id="linkInput" type="url" placeholder="Direct audio link (.mp3 / .ogg)" />
+        <button id="linkBtn" class="play-url-btn" type="button">Play Link</button>
+      </div>
 
-      <h2 id="listHeading" class="section-heading">All Songs</h2>
-      <div id="songList" class="song-list"></div>
-    </main>
+      <p id="hintText" class="hint">
+        iTunes search sirf 30 second ka clip deta hai. Full gaane ke liye apni audio file chuno ya direct audio file ka link daalo.
+      </p>
+    </div>
   </div>
 
-  <footer>
-    <div style="min-width:180px;">
-      <div id="npTitle" class="song-title">Koi song select nahi hai</div>
-      <div id="npArtist" class="song-artist">—</div>
-    </div>
-
-    <div class="player-controls">
-      <button id="prevBtn" class="ctrl-btn" type="button">⏮</button>
-      <button id="playBtn" class="play-pill" type="button">▶ Play</button>
-      <button id="nextBtn" class="ctrl-btn" type="button">⏭</button>
-      <span id="timeText" style="font-size:12px;color:#9ca3af;">0:00 / 0:00</span>
-      <input id="seekBar" type="range" min="0" max="100" step="0.5" value="0" />
-    </div>
-  </footer>
-
-  <audio id="audioEl"></audio>
-
   <script>
-    const TEXTS = {
+    const LANG_MAP = {
       hinglish: {
-        banner: "Welcome to Aman website enjoy",
-        sub: "Search karo, playlist banao, aur language change karo.",
-        all: "All Songs",
-        liked: "Liked Songs",
-        playlists: "Playlists",
-        plPlaceholder: "Playlist ka naam...",
-        searchPlaceholder: "Song ya singer ka naam likho (e.g. Arijit Singh)...",
-        searchBtn: "Search",
-        addPl: "+ Playlist",
-        empty: "Is list mein abhi koi song nahi hai.",
-        ready: "Ready",
-        searching: "Search ho raha hai...",
-        playing: "Chal raha hai",
-        paused: "Paused",
-        err: "Song play nahi hua — agla try karo"
+        head: "Welcome to Aman website enjoy",
+        ready: "Full gaana chuno ya direct audio link daalo.",
+        none: "Koi audio select nahi hai",
+        pick: "📁 Full Gaana Chuno (MP3/Audio)",
+        linkPh: "Direct audio link (.mp3 / .ogg)",
+        playLink: "Play Link",
+        hint: "iTunes search sirf 30 second ka clip deta hai. Full gaane ke liye apni audio file chuno ya direct audio file ka link daalo."
       },
       hi: {
-        banner: "अमन की वेबसाइट में आपका स्वागत है",
-        sub: "गाने खोजें, प्लेलिस्ट बनाएं और भाषा बदलें।",
-        all: "सभी गाने",
-        liked: "पसंदीदा गाने",
-        playlists: "प्लेलिस्ट",
-        plPlaceholder: "प्लेलिस्ट का नाम...",
-        searchPlaceholder: "गाने या गायक का नाम लिखें...",
-        searchBtn: "खोजें",
-        addPl: "+ प्लेलिस्ट",
-        empty: "इस सूची में अभी कोई गाना नहीं है।",
-        ready: "तैयार",
-        searching: "खोज रहे हैं...",
-        playing: "चल रहा है",
-        paused: "रुका हुआ है",
-        err: "गाना नहीं चल सका — अगला आज़माएं"
+        head: "अमन की वेबसाइट में आपका स्वागत है",
+        ready: "पूरा गाना चुनें या सीधा ऑडियो लिंक डालें।",
+        none: "कोई ऑडियो नहीं चुना गया है",
+        pick: "📁 पूरा गाना चुनें (MP3/Audio)",
+        linkPh: "सीधा ऑडियो लिंक (.mp3 / .ogg)",
+        playLink: "लिंक चलाएं",
+        hint: "iTunes सर्च सिर्फ 30 सेकंड की क्लिप देता है। पूरा गाना चलाने के लिए अपनी ऑडियो फ़ाइल चुनें या सीधा ऑडियो लिंक डालें।"
       },
       en: {
-        banner: "Welcome to Aman website enjoy",
-        sub: "Search tracks, create playlists, and switch languages.",
-        all: "All Songs",
-        liked: "Liked Songs",
-        playlists: "Playlists",
-        plPlaceholder: "Playlist name...",
-        searchPlaceholder: "Search a song or artist...",
-        searchBtn: "Search",
-        addPl: "+ Playlist",
-        empty: "No songs in this list yet.",
-        ready: "Ready",
-        searching: "Searching...",
-        playing: "Playing",
-        paused: "Paused",
-        err: "Could not play song — try next"
+        head: "Welcome to Aman website enjoy",
+        ready: "Pick a full song file or enter a direct audio URL.",
+        none: "No audio selected",
+        pick: "📁 Pick Full Song (MP3/Audio)",
+        linkPh: "Direct audio link (.mp3 / .ogg)",
+        playLink: "Play Link",
+        hint: "iTunes search only returns 30-second previews. Select a full audio file or use a direct audio stream URL for full playback."
       }
     };
 
-    const LIKED_KEY = "aman_v2_liked";
-    const PL_KEY = "aman_v2_playlists";
-
-    let lang = "hinglish";
-    let view = "all"; // all | liked | pl:<id>
-    let songs = [];
-    let queue = [];
-    let currentIdx = 0;
-    let isPlaying = false;
-
-    let liked = JSON.parse(localStorage.getItem(LIKED_KEY) || "[]");
-    let playlists = JSON.parse(
-      localStorage.getItem(PL_KEY) || JSON.stringify([{ id: "pl-default", name: "Favorites", tracks: [] }])
-    );
-
-    const bannerTitle = document.getElementById("bannerTitle");
-    const bannerSub = document.getElementById("bannerSub");
-    const statusText = document.getElementById("statusText");
     const langSelect = document.getElementById("langSelect");
+    const headTitle = document.getElementById("headTitle");
+    const statusText = document.getElementById("statusText");
+    const songName = document.getElementById("songName");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const fileInput = document.getElementById("fileInput");
+    const pickLabel = document.getElementById("pickLabel");
+    const linkInput = document.getElementById("linkInput");
+    const linkBtn = document.getElementById("linkBtn");
+    const hintText = document.getElementById("hintText");
 
-    const tabAll = document.getElementById("tabAll");
-    const tabLiked = document.getElementById("tabLiked");
-    const plHeading = document.getElementById("plHeading");
-    const plForm = document.getElementById("plForm");
-    const plInput = document.getElementById("plInput");
-    const plList = document.getElementById("plList");
+    function applyLang() {
+      const l = LANG_MAP[langSelect.value] || LANG_MAP.hinglish;
+      headTitle.textContent = l.head;
+      pickLabel.textContent = l.pick;
+      linkInput.placeholder = l.linkPh;
+      linkBtn.textContent = l.playLink;
+      hintText.textContent = l.hint;
+      if (!audioPlayer.src) {
+        statusText.textContent = l.ready;
+        songName.textContent = l.none;
+      }
+    }
 
-    const searchForm = document.getElementById("searchForm");
-    const searchInput = document.getElementById("searchInput");
-    const searchBtn = document.getElementById("searchBtn");
-    const listHeading = document.getElementById("listHeading");
-    const songListEl = document.getElementById("songList");
-
-    const npTitle = document.getElementById("npTitle");
-    const npArtist = document.getElementById("npArtist");
-    const prevBtn = document.getElementById("prevBtn");
-    const playBtn = document.getElementById("playBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const timeText = document.getElementById("timeText");
-    const seekBar = document.getElementById("seekBar");
-    const audioEl = document.getElementById("audioEl");
-
-    function fmtTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    function fmt(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return "0:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    function saveData() {
-      localStorage.setItem(LIKED_KEY, JSON.stringify(liked));
-      localStorage.setItem(PL_KEY, JSON.stringify(playlists));
-    }
+    langSelect.addEventListener("change", applyLang);
 
-    function applyLanguage() {
-      const t = TEXTS[lang];
-      bannerTitle.textContent = t.banner;
-      bannerSub.textContent = t.sub;
-      tabAll.textContent = `🎵 ${t.all}`;
-      tabLiked.textContent = `💚 ${t.liked} (${liked.length})`;
-      plHeading.textContent = t.playlists;
-      plInput.placeholder = t.plPlaceholder;
-      searchInput.placeholder = t.searchPlaceholder;
-      searchBtn.textContent = t.searchBtn;
-      statusText.textContent = t.ready;
-      renderPlaylists();
-      renderSongs();
-    }
-
-    function renderPlaylists() {
-      plList.innerHTML = "";
-      playlists.forEach((pl) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `nav-btn ${view === `pl:${pl.id}` ? "active" : ""}`;
-        btn.textContent = `📂 ${pl.name} (${pl.tracks.length})`;
-        btn.addEventListener("click", () => {
-          view = `pl:${pl.id}`;
-          updateNavActive();
-          renderSongs();
-        });
-        plList.appendChild(btn);
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      songName.textContent = file.name;
+      statusText.textContent = "Full audio load ho raha hai...";
+      audioPlayer.src = blobUrl;
+      audioPlayer.play().catch((err) => {
+        statusText.textContent = `Error: ${err.message}`;
       });
-    }
+    });
 
-    function updateNavActive() {
-      tabAll.classList.toggle("active", view === "all");
-      tabLiked.classList.toggle("active", view === "liked");
-      renderPlaylists();
-    }
-
-    function getVisibleList() {
-      const t = TEXTS[lang];
-      if (view === "liked") {
-        listHeading.textContent = t.liked;
-        return liked;
-      }
-      if (view.startsWith("pl:")) {
-        const id = view.replace("pl:", "");
-        const pl = playlists.find((p) => p.id === id);
-        listHeading.textContent = pl ? pl.name : t.playlists;
-        return pl ? pl.tracks : [];
-      }
-      listHeading.textContent = t.all;
-      return songs;
-    }
-
-    function playFromList(list, index) {
-      if (!list.length) return;
-      currentIdx = ((index % list.length) + list.length) % list.length;
-      queue = list;
-      const item = queue[currentIdx];
-
-      npTitle.textContent = item.title;
-      npArtist.textContent = item.artist;
-      statusText.textContent = TEXTS[lang].playing;
-      isPlaying = true;
-      playBtn.textContent = "⏸ Pause";
-
-      audioEl.src = item.url;
-      audioEl.play().catch(() => {
-        isPlaying = false;
-        playBtn.textContent = "▶ Play";
-        statusText.textContent = TEXTS[lang].err;
+    linkBtn.addEventListener("click", () => {
+      const url = linkInput.value.trim();
+      if (!url) return;
+      songName.textContent = "Online Audio Link";
+      statusText.textContent = "Stream load ho raha hai...";
+      audioPlayer.src = url;
+      audioPlayer.play().catch((err) => {
+        statusText.textContent = `Link error: ${err.message}`;
       });
-      renderSongs();
-    }
-
-    function togglePlayPause() {
-      if (!queue.length) {
-        if (songs.length) playFromList(songs, 0);
-        return;
-      }
-      if (isPlaying) {
-        audioEl.pause();
-        isPlaying = false;
-        playBtn.textContent = "▶ Play";
-        statusText.textContent = TEXTS[lang].paused;
-      } else {
-        if (!audioEl.src) {
-          playFromList(queue, currentIdx);
-          return;
-        }
-        audioEl.play().catch(() => {});
-        isPlaying = true;
-        playBtn.textContent = "⏸ Pause";
-        statusText.textContent = TEXTS[lang].playing;
-      }
-    }
-
-    function toggleLike(item, e) {
-      e.stopPropagation();
-      const exists = liked.some((x) => x.id === item.id);
-      if (exists) {
-        liked = liked.filter((x) => x.id !== item.id);
-      } else {
-        liked.unshift(item);
-      }
-      saveData();
-      tabLiked.textContent = `💚 ${TEXTS[lang].liked} (${liked.length})`;
-      renderSongs();
-    }
-
-    function addToFirstPlaylist(item, e) {
-      e.stopPropagation();
-      if (!playlists.length) return;
-      let targetPl = playlists[0];
-      if (view.startsWith("pl:")) {
-        const found = playlists.find((p) => p.id === view.replace("pl:", ""));
-        if (found) targetPl = found;
-      }
-      if (!targetPl.tracks.some((x) => x.id === item.id)) {
-        targetPl.tracks.push(item);
-        saveData();
-        renderPlaylists();
-      }
-    }
-
-    function renderSongs() {
-      const list = getVisibleList();
-      const t = TEXTS[lang];
-      songListEl.innerHTML = "";
-
-      if (!list.length) {
-        const div = document.createElement("div");
-        div.className = "empty-msg";
-        div.textContent = t.empty;
-        songListEl.appendChild(div);
-        return;
-      }
-
-      const activeSong = queue[currentIdx];
-
-      list.forEach((item, index) => {
-        const isCurrent = activeSong && activeSong.id === item.id && isPlaying;
-        const isLiked = liked.some((x) => x.id === item.id);
-
-        const card = document.createElement("div");
-        card.className = `song-card ${isCurrent ? "active" : ""}`;
-
-        const info = document.createElement("div");
-        info.className = "song-info";
-        info.innerHTML = `<div class="song-title">${item.title}</div><div class="song-artist">${item.artist}</div>`;
-
-        const actions = document.createElement("div");
-        actions.className = "song-actions";
-
-        const likeBtn = document.createElement("button");
-        likeBtn.type = "button";
-        likeBtn.className = `small-btn like-btn ${isLiked ? "liked" : ""}`;
-        likeBtn.textContent = isLiked ? "♥" : "♡";
-        likeBtn.addEventListener("click", (e) => toggleLike(item, e));
-
-        const plBtn = document.createElement("button");
-        plBtn.type = "button";
-        plBtn.className = "small-btn";
-        plBtn.textContent = t.addPl;
-        plBtn.addEventListener("click", (e) => addToFirstPlaylist(item, e));
-
-        actions.appendChild(likeBtn);
-        actions.appendChild(plBtn);
-
-        card.appendChild(info);
-        card.appendChild(actions);
-        card.addEventListener("click", () => playFromList(list, index));
-
-        songListEl.appendChild(card);
-      });
-    }
-
-    async function searchSongs(term) {
-      const q = (term || "").trim() || "Hindi Hits";
-      statusText.textContent = TEXTS[lang].searching;
-      try {
-        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=20`;
-        const res = await fetch(url);
-        const data = await res.json();
-        songs = (data.results || [])
-          .filter((r) => r.previewUrl)
-          .map((r) => ({
-            id: `song-${r.trackId}`,
-            title: r.trackName,
-            artist: r.artistName,
-            url: r.previewUrl
-          }));
-        if (!queue.length && songs.length) {
-          queue = songs;
-        }
-        statusText.textContent = TEXTS[lang].ready;
-        renderSongs();
-      } catch {
-        statusText.textContent = TEXTS[lang].err;
-      }
-    }
-
-    langSelect.addEventListener("change", () => {
-      lang = langSelect.value;
-      applyLanguage();
     });
 
-    tabAll.addEventListener("click", () => {
-      view = "all";
-      updateNavActive();
-      renderSongs();
-    });
-
-    tabLiked.addEventListener("click", () => {
-      view = "liked";
-      updateNavActive();
-      renderSongs();
-    });
-
-    plForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = plInput.value.trim();
-      if (!name) return;
-      const newObj = { id: `pl-${Date.now()}`, name, tracks: [] };
-      playlists.push(newObj);
-      saveData();
-      plInput.value = "";
-      view = `pl:${newObj.id}`;
-      updateNavActive();
-      renderSongs();
-    });
-
-    searchForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      view = "all";
-      updateNavActive();
-      searchSongs(searchInput.value);
-    });
-
-    prevBtn.addEventListener("click", () => playFromList(queue, currentIdx - 1));
-    nextBtn.addEventListener("click", () => playFromList(queue, currentIdx + 1));
-    playBtn.addEventListener("click", togglePlayPause);
-
-    audioEl.addEventListener("timeupdate", () => {
-      const cur = audioEl.currentTime || 0;
-      const dur = audioEl.duration || 0;
-      timeText.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
-      if (dur > 0) {
-        seekBar.value = (cur / dur) * 100;
+    audioPlayer.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+        statusText.textContent = `Full length: ${fmt(audioPlayer.duration)}`;
       }
     });
 
-    seekBar.addEventListener("input", () => {
-      if (audioEl.duration > 0) {
-        audioEl.currentTime = (parseFloat(seekBar.value) / 100) * audioEl.duration;
-      }
+    audioPlayer.addEventListener("error", () => {
+      statusText.textContent = "Audio file ya link play nahi ho paya.";
     });
 
-    audioEl.addEventListener("ended", () => {
-      playFromList(queue, currentIdx + 1);
-    });
-
-    audioEl.addEventListener("error", () => {
-      isPlaying = false;
-      playBtn.textContent = "▶ Play";
-      statusText.textContent = TEXTS[lang].err;
-    });
-
-    applyLanguage();
-    searchSongs("Hindi Hits");
+    applyLang();
   </script>
 </body>
 </html>
