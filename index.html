@@ -3,274 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Aman website enjoy — Full Audio Player</title>
+  <title>Simple YouTube Player</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background: #111317;
-      color: #f3f4f6;
+      background: #0f0f0f;
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       padding: 20px;
     }
 
-    .app {
+    .player-box {
       width: 100%;
-      max-width: 560px;
-      background: #171a20;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 18px;
+      max-width: 640px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      height: fit-content;
     }
 
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .top h1 {
-      font-size: 16px;
+    h1 {
+      font-size: 20px;
       font-weight: 700;
     }
 
-    select, input, button, .pick-btn {
-      font-family: inherit;
-    }
-
-    select {
-      background: #232730;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .card {
-      background: #111317;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .title {
-      font-size: 15px;
-      font-weight: 700;
-      word-break: break-word;
-    }
-
-    .status {
-      font-size: 12px;
-      color: #10a37f;
-      font-weight: 600;
-    }
-
-    audio {
-      width: 100%;
-    }
-
-    .row {
+    .input-row {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
     }
 
-    .pick-btn {
-      background: #10a37f;
-      color: #000;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: inline-block;
-    }
-
-    input[type="url"] {
+    input {
       flex: 1;
-      min-width: 180px;
-      background: #171a20;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 11px 14px;
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
+      border: 1px solid #303030;
+      background: #1c1c1c;
+      color: #ffffff;
+      font-size: 14px;
       outline: none;
     }
 
-    .play-url-btn {
-      background: #232730;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+    input:focus {
+      border-color: #ff0033;
+    }
+
+    button {
+      padding: 11px 18px;
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
+      border: none;
+      background: #ff0033;
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .play-url-btn:hover {
-      background: #2c313d;
+    button:hover {
+      background: #e0002c;
     }
 
-    .hint {
-      font-size: 12px;
-      color: #9ca3af;
-      line-height: 1.45;
+    .screen {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #262626;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .msg {
+      font-size: 13px;
+      color: #aaaaaa;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top">
-      <h1 id="headTitle">Welcome to Aman website enjoy</h1>
-      <select id="langSelect" aria-label="Language">
-        <option value="hinglish">Hinglish</option>
-        <option value="hi">हिंदी</option>
-        <option value="en">English</option>
-      </select>
+  <div class="player-box">
+    <h1>YouTube Player</h1>
+
+    <div class="input-row">
+      <input
+        id="ytLink"
+        type="text"
+        placeholder="YouTube link ya Video ID paste karo..."
+      />
+      <button id="playBtn" type="button">Play</button>
     </div>
 
-    <div class="card">
-      <div id="statusText" class="status">Full gaana chuno ya direct audio link daalo.</div>
-      <div id="songName" class="title">Koi audio select nahi hai</div>
-      <audio id="audioPlayer" controls></audio>
+    <div class="screen">
+      <iframe
+        id="ytFrame"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
+        title="YouTube video player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <label id="pickLabel" class="pick-btn" for="fileInput">📁 Full Gaana Chuno (MP3/Audio)</label>
-        <input id="fileInput" type="file" accept="audio/*" hidden />
-      </div>
-
-      <div class="row">
-        <input id="linkInput" type="url" placeholder="Direct audio link (.mp3 / .ogg)" />
-        <button id="linkBtn" class="play-url-btn" type="button">Play Link</button>
-      </div>
-
-      <p id="hintText" class="hint">
-        iTunes search sirf 30 second ka clip deta hai. Full gaane ke liye apni audio file chuno ya direct audio file ka link daalo.
-      </p>
-    </div>
+    <div id="msg" class="msg">Koi bhi YouTube link daal kar Play dabao.</div>
   </div>
 
   <script>
-    const LANG_MAP = {
-      hinglish: {
-        head: "Welcome to Aman website enjoy",
-        ready: "Full gaana chuno ya direct audio link daalo.",
-        none: "Koi audio select nahi hai",
-        pick: "📁 Full Gaana Chuno (MP3/Audio)",
-        linkPh: "Direct audio link (.mp3 / .ogg)",
-        playLink: "Play Link",
-        hint: "iTunes search sirf 30 second ka clip deta hai. Full gaane ke liye apni audio file chuno ya direct audio file ka link daalo."
-      },
-      hi: {
-        head: "अमन की वेबसाइट में आपका स्वागत है",
-        ready: "पूरा गाना चुनें या सीधा ऑडियो लिंक डालें।",
-        none: "कोई ऑडियो नहीं चुना गया है",
-        pick: "📁 पूरा गाना चुनें (MP3/Audio)",
-        linkPh: "सीधा ऑडियो लिंक (.mp3 / .ogg)",
-        playLink: "लिंक चलाएं",
-        hint: "iTunes सर्च सिर्फ 30 सेकंड की क्लिप देता है। पूरा गाना चलाने के लिए अपनी ऑडियो फ़ाइल चुनें या सीधा ऑडियो लिंक डालें।"
-      },
-      en: {
-        head: "Welcome to Aman website enjoy",
-        ready: "Pick a full song file or enter a direct audio URL.",
-        none: "No audio selected",
-        pick: "📁 Pick Full Song (MP3/Audio)",
-        linkPh: "Direct audio link (.mp3 / .ogg)",
-        playLink: "Play Link",
-        hint: "iTunes search only returns 30-second previews. Select a full audio file or use a direct audio stream URL for full playback."
-      }
-    };
+    const ytLink = document.getElementById("ytLink");
+    const playBtn = document.getElementById("playBtn");
+    const ytFrame = document.getElementById("ytFrame");
+    const msg = document.getElementById("msg");
 
-    const langSelect = document.getElementById("langSelect");
-    const headTitle = document.getElementById("headTitle");
-    const statusText = document.getElementById("statusText");
-    const songName = document.getElementById("songName");
-    const audioPlayer = document.getElementById("audioPlayer");
-    const fileInput = document.getElementById("fileInput");
-    const pickLabel = document.getElementById("pickLabel");
-    const linkInput = document.getElementById("linkInput");
-    const linkBtn = document.getElementById("linkBtn");
-    const hintText = document.getElementById("hintText");
+    function getYouTubeId(text) {
+      const clean = (text || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
 
-    function applyLang() {
-      const l = LANG_MAP[langSelect.value] || LANG_MAP.hinglish;
-      headTitle.textContent = l.head;
-      pickLabel.textContent = l.pick;
-      linkInput.placeholder = l.linkPh;
-      linkBtn.textContent = l.playLink;
-      hintText.textContent = l.hint;
-      if (!audioPlayer.src) {
-        statusText.textContent = l.ready;
-        songName.textContent = l.none;
-      }
+      try {
+        const u = new URL(clean);
+        if (u.hostname.includes("youtu.be")) {
+          return u.pathname.replace("/", "").slice(0, 11);
+        }
+        if (u.searchParams.get("v")) {
+          return u.searchParams.get("v").slice(0, 11);
+        }
+        const parts = u.pathname.split("/").filter(Boolean);
+        const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
+        if (idx !== -1 && parts[idx + 1]) {
+          return parts[idx + 1].slice(0, 11);
+        }
+      } catch {}
+
+      const found = clean.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
+      return found ? found[1] : null;
     }
 
-    function fmt(sec) {
-      if (!Number.isFinite(sec) || sec <= 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    function playVideo() {
+      const id = getYouTubeId(ytLink.value);
+      if (!id) {
+        msg.textContent = "Sahi YouTube link ya 11-letter Video ID daalo.";
+        return;
+      }
+      ytFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+      msg.textContent = `Chal raha hai: ${id}`;
     }
 
-    langSelect.addEventListener("change", applyLang);
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const blobUrl = URL.createObjectURL(file);
-      songName.textContent = file.name;
-      statusText.textContent = "Full audio load ho raha hai...";
-      audioPlayer.src = blobUrl;
-      audioPlayer.play().catch((err) => {
-        statusText.textContent = `Error: ${err.message}`;
-      });
+    playBtn.addEventListener("click", playVideo);
+    ytLink.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") playVideo();
     });
-
-    linkBtn.addEventListener("click", () => {
-      const url = linkInput.value.trim();
-      if (!url) return;
-      songName.textContent = "Online Audio Link";
-      statusText.textContent = "Stream load ho raha hai...";
-      audioPlayer.src = url;
-      audioPlayer.play().catch((err) => {
-        statusText.textContent = `Link error: ${err.message}`;
-      });
-    });
-
-    audioPlayer.addEventListener("loadedmetadata", () => {
-      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
-        statusText.textContent = `Full length: ${fmt(audioPlayer.duration)}`;
-      }
-    });
-
-    audioPlayer.addEventListener("error", () => {
-      statusText.textContent = "Audio file ya link play nahi ho paya.";
-    });
-
-    applyLang();
   </script>
 </body>
 </html>
