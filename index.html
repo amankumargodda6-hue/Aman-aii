@@ -3,170 +3,456 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Song Player</title>
+  <title>Welcome to Aman website enjoy — Music &amp; Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      background: #0f0f0f;
-      color: #fff;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
+      background-color: #111317;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
-    .box {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    input {
-      flex: 1;
-      min-width: 200px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #303030;
-      background: #1c1c1c;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-    }
-    button {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      background: #ff0033;
-      color: #fff;
-      font-weight: 700;
+    input[type="range"] {
+      accent-color: #10a37f;
       cursor: pointer;
-    }
-    button.sec {
-      background: #272727;
-    }
-    .player-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid #262626;
-    }
-    .player-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .status {
-      font-size: 13px;
-      color: #a1a1aa;
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>YouTube Song Player</h2>
+  <div id="root"></div>
 
-    <div class="row">
-      <input id="ytInput" type="text" placeholder="YouTube link ya Video ID paste karo..." />
-      <button id="loadBtn" type="button">Play</button>
-    </div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
 
-    <div class="player-wrap">
-      <div id="ytPlayer"></div>
-    </div>
+    const LANGS = {
+      hinglish: {
+        banner: "Welcome to Aman website enjoy",
+        sub: "Search karo, playlist banao, aur different languages mein app chalao.",
+        searchPlaceholder: "Song ya singer ka naam likho (e.g. Arijit Singh, Hindi Hits)...",
+        searchBtn: "Search",
+        playlists: "Playlists",
+        newPlaylist: "+ New",
+        plNamePlaceholder: "Playlist ka naam...",
+        liked: "Liked Songs",
+        all: "All Found Songs",
+        addPl: "+ Playlist",
+        noSongs: "Abhi koi song nahi hai. Upar search karo!",
+        ready: "Ready",
+        playing: "Chal raha hai",
+        paused: "Paused",
+        note: "Note: Free online search se milne wale streams aksar 30s preview hote hain; full audio ke liye direct audio link ya local file ka use kiya ja sakta hai."
+      },
+      hi: {
+        banner: "अमन की वेबसाइट में आपका स्वागत है",
+        sub: "गाने खोजें, अपनी प्लेलिस्ट बनाएं और अलग-अलग भाषाओं में इस्तेमाल करें।",
+        searchPlaceholder: "गाने या गायक का नाम लिखें...",
+        searchBtn: "खोजें",
+        playlists: "प्लेलिस्ट",
+        newPlaylist: "+ नई",
+        plNamePlaceholder: "प्लेलिस्ट का नाम...",
+        liked: "पसंदीदा गाने",
+        all: "सभी गाने",
+        addPl: "+ प्लेलिस्ट",
+        noSongs: "यहाँ अभी कोई गाना नहीं है। ऊपर सर्च करें!",
+        ready: "तैयार",
+        playing: "चल रहा है",
+        paused: "रुका हुआ है",
+        note: "नोट: मुफ्त सर्च से मिलने वाले अधिकतर स्ट्रीम 30 सेकंड के प्रीव्यू होते हैं।"
+      },
+      en: {
+        banner: "Welcome to Aman website enjoy",
+        sub: "Search tracks, build custom playlists, and switch languages anytime.",
+        searchPlaceholder: "Search a song or artist...",
+        searchBtn: "Search",
+        playlists: "Playlists",
+        newPlaylist: "+ New",
+        plNamePlaceholder: "Playlist name...",
+        liked: "Liked Songs",
+        all: "All Tracks",
+        addPl: "+ Playlist",
+        noSongs: "No songs here yet. Search above!",
+        ready: "Ready",
+        playing: "Playing",
+        paused: "Paused",
+        note: "Note: Public search streams are often 30s previews; direct audio URLs or local files play in full."
+      }
+    };
 
-    <div class="row">
-      <button id="playBtn" class="sec" type="button">▶ Play</button>
-      <button id="pauseBtn" class="sec" type="button">⏸ Pause</button>
-      <button id="muteBtn" class="sec" type="button">🔇 Mute / Unmute</button>
-    </div>
-
-    <div id="status" class="status">YouTube link daal kar Play dabao.</div>
-  </div>
-
-  <script src="https://www.youtube.com/iframe_api"></script>
-  <script>
-    const ytInput = document.getElementById("ytInput");
-    const loadBtn = document.getElementById("loadBtn");
-    const playBtn = document.getElementById("playBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const muteBtn = document.getElementById("muteBtn");
-    const statusEl = document.getElementById("status");
-
-    let player = null;
-    let isReady = false;
-    let pendingId = "dQw4w9WgXcQ";
-
-    function extractVideoId(input) {
-      const val = (input || "").trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
-      try {
-        const url = new URL(val);
-        if (url.hostname.includes("youtu.be")) {
-          return url.pathname.replace("/", "").slice(0, 11);
-        }
-        if (url.searchParams.get("v")) {
-          return url.searchParams.get("v").slice(0, 11);
-        }
-        const parts = url.pathname.split("/").filter(Boolean);
-        const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
-        if (idx !== -1 && parts[idx + 1]) return parts[idx + 1].slice(0, 11);
-      } catch {}
-      const match = val.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
-      return match ? match[1] : null;
+    function fmt(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player("ytPlayer", {
-        videoId: pendingId,
-        playerVars: { rel: 0, playsinline: 1 },
-        events: {
-          onReady: () => {
-            isReady = true;
-            statusEl.textContent = "YouTube player ready hai.";
-          },
-          onError: () => {
-            statusEl.textContent = "Is video ka embed play nahi ho pa raha — dusra link try karo.";
-          }
+    function App() {
+      const [lang, setLang] = useState("hinglish");
+      const t = LANGS[lang];
+
+      const [view, setView] = useState("all"); // all | liked | pl:<id>
+      const [query, setQuery] = useState("");
+      const [songs, setSongs] = useState([]);
+      const [loading, setLoading] = useState(false);
+
+      const [liked, setLiked] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("aman_app_liked_v1") || "[]");
+        } catch {
+          return [];
         }
       });
+
+      const [playlists, setPlaylists] = useState(() => {
+        try {
+          return JSON.parse(
+            localStorage.getItem("aman_app_pl_v1") ||
+              JSON.stringify([{ id: "pl-1", name: "My Favorites", tracks: [] }])
+          );
+        } catch {
+          return [{ id: "pl-1", name: "My Favorites", tracks: [] }];
+        }
+      });
+
+      const [newPl, setNewPl] = useState("");
+      const [pickerSong, setPickerSong] = useState(null);
+
+      const [queue, setQueue] = useState([]);
+      const [idx, setIdx] = useState(0);
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [status, setStatus] = useState(t.ready);
+      const [cur, setCur] = useState(0);
+      const [dur, setDur] = useState(0);
+
+      const audioRef = useRef(null);
+
+      useEffect(() => {
+        localStorage.setItem("aman_app_liked_v1", JSON.stringify(liked));
+      }, [liked]);
+
+      useEffect(() => {
+        localStorage.setItem("aman_app_pl_v1", JSON.stringify(playlists));
+      }, [playlists]);
+
+      async function searchSongs(term) {
+        const q = (term || "").trim() || "Hindi Hits";
+        setLoading(true);
+        try {
+          const res = await fetch(
+            `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=20`
+          );
+          const data = await res.json();
+          const list = (data.results || [])
+            .filter((x) => x.previewUrl)
+            .map((x) => ({
+              id: `tr-${x.trackId}`,
+              title: x.trackName,
+              artist: x.artistName,
+              url: x.previewUrl
+            }));
+          setSongs(list);
+          if (!queue.length && list.length) setQueue(list);
+          setStatus(t.ready);
+        } catch {
+          setStatus("Search error");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      useEffect(() => {
+        searchSongs("Hindi Hits");
+      }, []);
+
+      function playSong(list, i) {
+        if (!list.length) return;
+        const safe = ((i % list.length) + list.length) % list.length;
+        const item = list[safe];
+        setQueue(list);
+        setIdx(safe);
+        setIsPlaying(true);
+        setStatus(t.playing);
+        if (audioRef.current) {
+          audioRef.current.src = item.url;
+          audioRef.current.play().catch(() => {
+            setIsPlaying(false);
+            setStatus("Play blocked/error");
+          });
+        }
+      }
+
+      function togglePlay() {
+        const audio = audioRef.current;
+        const item = queue[idx];
+        if (!audio || !item) return;
+        if (isPlaying) {
+          audio.pause();
+          setIsPlaying(false);
+          setStatus(t.paused);
+        } else {
+          if (!audio.src) audio.src = item.url;
+          audio.play().catch(() => {});
+          setIsPlaying(true);
+          setStatus(t.playing);
+        }
+      }
+
+      function toggleLike(song, e) {
+        e.stopPropagation();
+        setLiked((prev) =>
+          prev.some((x) => x.id === song.id) ? prev.filter((x) => x.id !== song.id) : [song, ...prev]
+        );
+      }
+
+      function addPlaylist(e) {
+        e.preventDefault();
+        const name = newPl.trim();
+        if (!name) return;
+        const id = `pl-${Date.now()}`;
+        setPlaylists((prev) => [...prev, { id, name, tracks: [] }]);
+        setNewPl("");
+        setView(`pl:${id}`);
+      }
+
+      function addToPlaylist(plId, song) {
+        setPlaylists((prev) =>
+          prev.map((pl) =>
+            pl.id === plId && !pl.tracks.some((x) => x.id === song.id)
+              ? { ...pl, tracks: [...pl.tracks, song] }
+              : pl
+          )
+        );
+        setPickerSong(null);
+      }
+
+      let visibleList = songs;
+      let heading = t.all;
+      if (view === "liked") {
+        visibleList = liked;
+        heading = t.liked;
+      } else if (view.startsWith("pl:")) {
+        const found = playlists.find((p) => p.id === view.replace("pl:", ""));
+        visibleList = found ? found.tracks : [];
+        heading = found ? found.name : t.playlists;
+      }
+
+      const activeSong = queue[idx];
+
+      return (
+        <div className="min-h-screen flex flex-col bg-[#111317] text-gray-100">
+          <audio
+            ref={audioRef}
+            onTimeUpdate={(e) => {
+              setCur(e.target.currentTime || 0);
+              setDur(e.target.duration || 0);
+            }}
+            onEnded={() => playSong(queue, idx + 1)}
+          />
+
+          {/* Top Header with Language Switcher */}
+          <header className="border-b border-white/10 bg-[#171a20] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-base font-bold text-white">{t.banner}</h1>
+              <p className="text-xs text-gray-400">{t.sub}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[#10a37f] font-semibold">{status}</span>
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                aria-label="Select Language"
+                className="bg-[#232730] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold outline-none"
+              >
+                <option value="hinglish">Hinglish</option>
+                <option value="hi">हिंदी</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </header>
+
+          {/* Main Workspace */}
+          <div className="flex-1 flex flex-col md:flex-row max-w-6xl w-full mx-auto p-4 gap-5">
+            {/* Sidebar */}
+            <aside className="w-full md:w-60 bg-[#171a20] border border-white/10 rounded-2xl p-3.5 flex flex-col gap-3 shrink-0">
+              <button
+                onClick={() => setView("all")}
+                className={`text-left px-3 py-2 rounded-xl text-sm font-semibold ${
+                  view === "all" ? "bg-[#252a34] text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                🎵 {t.all}
+              </button>
+              <button
+                onClick={() => setView("liked")}
+                className={`text-left px-3 py-2 rounded-xl text-sm font-semibold ${
+                  view === "liked" ? "bg-[#252a34] text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                💚 {t.liked} ({liked.length})
+              </button>
+
+              <div className="border-t border-white/10 pt-3 flex flex-col gap-2">
+                <div className="text-xs uppercase text-gray-400 font-semibold px-1">{t.playlists}</div>
+                <form onSubmit={addPlaylist} className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newPl}
+                    onChange={(e) => setNewPl(e.target.value)}
+                    placeholder={t.plNamePlaceholder}
+                    className="flex-1 bg-[#111317] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs outline-none"
+                  />
+                  <button type="submit" className="bg-[#10a37f] text-black font-bold text-xs px-2.5 rounded-lg">
+                    {t.newPlaylist}
+                  </button>
+                </form>
+
+                {playlists.map((pl) => (
+                  <button
+                    key={pl.id}
+                    onClick={() => setView(`pl:${pl.id}`)}
+                    className={`text-left px-3 py-2 rounded-xl text-sm truncate ${
+                      view === `pl:${pl.id}` ? "bg-[#252a34] text-white font-semibold" : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    📂 {pl.name} ({pl.tracks.length})
+                  </button>
+                ))}
+              </div>
+            </aside>
+
+            {/* Center Content */}
+            <main className="flex-1 flex flex-col gap-4 min-w-0">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setView("all");
+                  searchSongs(query);
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  className="flex-1 bg-[#171a20] border border-white/15 focus:border-[#10a37f] rounded-xl px-4 py-2.5 text-sm outline-none"
+                />
+                <button
+                  type="submit"
+                  className="bg-[#10a37f] hover:bg-[#0e8f70] text-black font-bold text-sm px-5 py-2.5 rounded-xl"
+                >
+                  {loading ? "..." : t.searchBtn}
+                </button>
+              </form>
+
+              <h2 className="text-lg font-bold">{heading}</h2>
+
+              {visibleList.length === 0 ? (
+                <div className="bg-[#171a20] border border-white/10 rounded-2xl p-6 text-sm text-gray-400">
+                  {t.noSongs}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {visibleList.map((song, i) => {
+                    const isLiked = liked.some((x) => x.id === song.id);
+                    const playingThis = activeSong?.id === song.id && isPlaying;
+                    return (
+                      <div
+                        key={song.id}
+                        onClick={() => playSong(visibleList, i)}
+                        className={`bg-[#171a20] hover:bg-[#20242c] border rounded-xl px-4 py-3 flex items-center justify-between gap-3 cursor-pointer ${
+                          playingThis ? "border-[#10a37f]" : "border-white/10"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className={`text-sm font-semibold truncate ${playingThis ? "text-[#10a37f]" : "text-white"}`}>
+                            {song.title}
+                          </div>
+                          <div className="text-xs text-gray-400 truncate">{song.artist}</div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={(e) => toggleLike(song, e)}
+                            className={`px-2 py-1 text-base ${isLiked ? "text-[#10a37f]" : "text-gray-400"}`}
+                          >
+                            {isLiked ? "♥" : "♡"}
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPickerSong(song);
+                            }}
+                            className="bg-[#232730] hover:bg-[#2e3440] text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+                          >
+                            {t.addPl}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p className="text-xs text-gray-500 mt-1">{t.note}</p>
+            </main>
+          </div>
+
+          {/* Playlist Picker Modal */}
+          {pickerSong && (
+            <div onClick={() => setPickerSong(null)} className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+              <div onClick={(e) => e.stopPropagation()} className="bg-[#171a20] border border-white/15 rounded-2xl p-4 w-full max-w-xs flex flex-col gap-2">
+                <div className="text-sm font-bold truncate">{pickerSong.title}</div>
+                {playlists.map((pl) => (
+                  <button
+                    key={pl.id}
+                    onClick={() => addToPlaylist(pl.id, pickerSong)}
+                    className="text-left bg-[#222731] hover:bg-[#2c3340] px-3 py-2 rounded-xl text-xs font-semibold"
+                  >
+                    📂 {pl.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Player Bar */}
+          <footer className="border-t border-white/10 bg-[#171a20] px-5 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="min-w-0 text-center sm:text-left">
+              <div className="text-sm font-semibold truncate">{activeSong?.title || "—"}</div>
+              <div className="text-xs text-gray-400 truncate">{activeSong?.artist || ""}</div>
+            </div>
+
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-center">
+              <button onClick={() => playSong(queue, idx - 1)} className="px-2 py-1 text-gray-300 hover:text-white">⏮</button>
+              <button
+                onClick={togglePlay}
+                className="bg-[#10a37f] text-black font-bold px-4 py-1.5 rounded-full text-sm"
+              >
+                {isPlaying ? "⏸" : "▶"}
+              </button>
+              <button onClick={() => playSong(queue, idx + 1)} className="px-2 py-1 text-gray-300 hover:text-white">⏭</button>
+              <span className="text-xs text-gray-400">{fmt(cur)} / {fmt(dur)}</span>
+              <input
+                type="range"
+                min="0"
+                max={dur || 100}
+                step="0.5"
+                value={cur}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  setCur(val);
+                  if (audioRef.current) audioRef.current.currentTime = val;
+                }}
+                className="w-28 sm:w-40"
+              />
+            </div>
+          </footer>
+        </div>
+      );
     }
 
-    loadBtn.addEventListener("click", () => {
-      const id = extractVideoId(ytInput.value);
-      if (!id) {
-        statusEl.textContent = "Sahi YouTube link ya 11-character Video ID daalo.";
-        return;
-      }
-      pendingId = id;
-      if (isReady && player && typeof player.loadVideoById === "function") {
-        player.loadVideoById(id);
-        statusEl.textContent = `Playing video ID: ${id}`;
-      } else {
-        statusEl.textContent = "Player load ho raha hai...";
-      }
-    });
-
-    playBtn.addEventListener("click", () => {
-      if (isReady && player) player.playVideo();
-    });
-
-    pauseBtn.addEventListener("click", () => {
-      if (isReady && player) player.pauseVideo();
-    });
-
-    muteBtn.addEventListener("click", () => {
-      if (!isReady || !player) return;
-      if (player.isMuted()) player.unMute();
-      else player.mute();
-    });
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
   </script>
 </body>
 </html>
