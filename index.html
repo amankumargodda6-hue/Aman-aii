@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple Online Song Player</title>
+  <title>YouTube Song Player</title>
   <style>
     body {
       margin: 0;
       font-family: system-ui, sans-serif;
-      background: #121212;
+      background: #0f0f0f;
       color: #fff;
       padding: 20px;
       display: flex;
@@ -17,151 +16,157 @@
     }
     .box {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .search-row {
+    .row {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
     input {
       flex: 1;
+      min-width: 200px;
       padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid #333;
-      background: #1e1e1e;
+      border-radius: 10px;
+      border: 1px solid #303030;
+      background: #1c1c1c;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
     }
     button {
       padding: 10px 16px;
-      border-radius: 999px;
+      border-radius: 10px;
       border: none;
-      background: #1db954;
-      color: #000;
+      background: #ff0033;
+      color: #fff;
       font-weight: 700;
       cursor: pointer;
     }
+    button.sec {
+      background: #272727;
+    }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #262626;
+    }
+    .player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
     .status {
       font-size: 13px;
-      color: #4ade80;
-    }
-    .song {
-      background: #1c1c1c;
-      padding: 12px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-    .song:hover {
-      background: #282828;
-    }
-    .title {
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .artist {
-      font-size: 12px;
-      color: #aaa;
-    }
-    audio {
-      width: 100%;
-      margin-top: 6px;
+      color: #a1a1aa;
     }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>Song Player</h2>
+    <h2>YouTube Song Player</h2>
 
-    <div class="search-row">
-      <input id="searchBox" type="text" placeholder="Song ya singer ka naam likho (e.g. Arijit Singh)" />
-      <button id="searchBtn" type="button">Search</button>
+    <div class="row">
+      <input id="ytInput" type="text" placeholder="YouTube link ya Video ID paste karo..." />
+      <button id="loadBtn" type="button">Play</button>
     </div>
 
-    <div id="status" class="status">Ready</div>
-    <div id="nowPlaying" class="title">Koi song nahi chal raha</div>
-    <audio id="player" controls></audio>
+    <div class="player-wrap">
+      <div id="ytPlayer"></div>
+    </div>
 
-    <div id="list"></div>
+    <div class="row">
+      <button id="playBtn" class="sec" type="button">▶ Play</button>
+      <button id="pauseBtn" class="sec" type="button">⏸ Pause</button>
+      <button id="muteBtn" class="sec" type="button">🔇 Mute / Unmute</button>
+    </div>
+
+    <div id="status" class="status">YouTube link daal kar Play dabao.</div>
   </div>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const searchBox = document.getElementById("searchBox");
-    const searchBtn = document.getElementById("searchBtn");
+    const ytInput = document.getElementById("ytInput");
+    const loadBtn = document.getElementById("loadBtn");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const muteBtn = document.getElementById("muteBtn");
     const statusEl = document.getElementById("status");
-    const nowPlaying = document.getElementById("nowPlaying");
-    const player = document.getElementById("player");
-    const listEl = document.getElementById("list");
 
-    async function loadSongs(term) {
-      statusEl.textContent = "Songs load ho rahe hain...";
-      listEl.innerHTML = "";
+    let player = null;
+    let isReady = false;
+    let pendingId = "dQw4w9WgXcQ";
 
+    function extractVideoId(input) {
+      const val = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
       try {
-        const res = await fetch(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=15`
-        );
-        const data = await res.json();
-        const songs = (data.results || []).filter((s) => s.previewUrl);
-
-        if (!songs.length) {
-          statusEl.textContent = "Koi song nahi mila, dobara try karo.";
-          return;
+        const url = new URL(val);
+        if (url.hostname.includes("youtu.be")) {
+          return url.pathname.replace("/", "").slice(0, 11);
         }
-
-        statusEl.textContent = `${songs.length} songs mile — kisi par tap karo.`;
-
-        songs.forEach((song) => {
-          const div = document.createElement("div");
-          div.className = "song";
-          div.innerHTML = `
-            <div>
-              <div class="title">${song.trackName}</div>
-              <div class="artist">${song.artistName}</div>
-            </div>
-            <span>▶</span>
-          `;
-
-          div.addEventListener("click", () => {
-            nowPlaying.textContent = `${song.trackName} — ${song.artistName}`;
-            statusEl.textContent = "Play ho raha hai...";
-            player.src = song.previewUrl;
-            player.play().catch((err) => {
-              statusEl.textContent = `Play error: ${err.message}`;
-            });
-          });
-
-          listEl.appendChild(div);
-        });
-      } catch (err) {
-        statusEl.textContent = `Network/Search error: ${err.message}`;
-      }
+        if (url.searchParams.get("v")) {
+          return url.searchParams.get("v").slice(0, 11);
+        }
+        const parts = url.pathname.split("/").filter(Boolean);
+        const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
+        if (idx !== -1 && parts[idx + 1]) return parts[idx + 1].slice(0, 11);
+      } catch {}
+      const match = val.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
     }
 
-    searchBtn.addEventListener("click", () => {
-      const q = searchBox.value.trim() || "Hindi Hits";
-      loadSongs(q);
-    });
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("ytPlayer", {
+        videoId: pendingId,
+        playerVars: { rel: 0, playsinline: 1 },
+        events: {
+          onReady: () => {
+            isReady = true;
+            statusEl.textContent = "YouTube player ready hai.";
+          },
+          onError: () => {
+            statusEl.textContent = "Is video ka embed play nahi ho pa raha — dusra link try karo.";
+          }
+        }
+      });
+    }
 
-    searchBox.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const q = searchBox.value.trim() || "Hindi Hits";
-        loadSongs(q);
+    loadBtn.addEventListener("click", () => {
+      const id = extractVideoId(ytInput.value);
+      if (!id) {
+        statusEl.textContent = "Sahi YouTube link ya 11-character Video ID daalo.";
+        return;
+      }
+      pendingId = id;
+      if (isReady && player && typeof player.loadVideoById === "function") {
+        player.loadVideoById(id);
+        statusEl.textContent = `Playing video ID: ${id}`;
+      } else {
+        statusEl.textContent = "Player load ho raha hai...";
       }
     });
 
-    player.addEventListener("error", () => {
-      statusEl.textContent = "Is song ka audio stream error de raha hai — dusra song try karo.";
+    playBtn.addEventListener("click", () => {
+      if (isReady && player) player.playVideo();
     });
 
-    loadSongs("Hindi Hits");
+    pauseBtn.addEventListener("click", () => {
+      if (isReady && player) player.pauseVideo();
+    });
+
+    muteBtn.addEventListener("click", () => {
+      if (!isReady || !player) return;
+      if (player.isMuted()) player.unMute();
+      else player.mute();
+    });
   </script>
 </body>
 </html>
