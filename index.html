@@ -1,1 +1,1147 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulseify Pro — Full-Length Online Music &amp; Playlists</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      background-color: #090b0e;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272c36;
+      border-radius: 999px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: #2c323d;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #1db954;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const TRANSLATIONS = {
+      en: {
+        brand: "Pulseify",
+        discover: "Discover Full Songs",
+        searchTab: "Online Search",
+        likedTab: "Liked Songs",
+        playlistsTitle: "Your Playlists",
+        newPlaylist: "+ New",
+        playlistPlaceholder: "Playlist name...",
+        searchPlaceholder: "Search full Hindi, Punjabi, Lo-Fi, or English songs...",
+        searchBtn: "Search",
+        searching: "Searching...",
+        addLocal: "+ Local MP3",
+        addPlaylist: "+ Playlist",
+        queueTitle: "Up Next Queue",
+        fullPlayer: "Full Player",
+        close: "Close",
+        noSongs: "No songs found here. Search any song above or add local MP3 files.",
+        ready: "Full-Length Stream Ready",
+        playingFull: "Playing Full Track",
+        buffering: "Buffering Full Audio...",
+        paused: "Paused",
+        fallbackMsg: "Backup Focus Audio"
+      },
+      hi: {
+        brand: "पल्सिफ़ाई",
+        discover: "फुल गाने (Discover)",
+        searchTab: "ऑनलाइन सर्च",
+        likedTab: "पसंदीदा गाने",
+        playlistsTitle: "आपकी प्लेलिस्ट",
+        newPlaylist: "+ नई",
+        playlistPlaceholder: "प्लेलिस्ट का नाम...",
+        searchPlaceholder: "कोई भी हिंदी, पंजाबी या इंग्लिश फुल गाना खोजें...",
+        searchBtn: "खोजें",
+        searching: "खोज रहे हैं...",
+        addLocal: "+ लोकल MP3",
+        addPlaylist: "+ प्लेलिस्ट",
+        queueTitle: "अगले गाने (Queue)",
+        fullPlayer: "फुल प्लेयर",
+        close: "बंद करें",
+        noSongs: "यहाँ कोई गाना नहीं है। ऊपर कोई भी गाना सर्च करें।",
+        ready: "फुल ऑडियो तैयार है",
+        playingFull: "फुल गाना चल रहा है",
+        buffering: "लोड हो रहा है...",
+        paused: "रुका हुआ है",
+        fallbackMsg: "बैकअप ऑडियो"
+      },
+      hinglish: {
+        brand: "Pulseify",
+        discover: "Full Songs & Hits",
+        searchTab: "Online Search",
+        likedTab: "Liked Songs",
+        playlistsTitle: "Tumhari Playlists",
+        newPlaylist: "+ New",
+        playlistPlaceholder: "Playlist ka naam...",
+        searchPlaceholder: "Koi bhi full Hindi, Punjabi ya English song search karo...",
+        searchBtn: "Search",
+        searching: "Search ho raha hai...",
+        addLocal: "+ Local MP3",
+        addPlaylist: "+ Playlist",
+        queueTitle: "Up Next Queue",
+        fullPlayer: "Full Player",
+        close: "Close",
+        noSongs: "Abhi koi song nahi hai. Upar koi bhi song search karo ya MP3 add karo.",
+        ready: "Full-Length Stream Ready",
+        playingFull: "Full Song Chal Raha Hai",
+        buffering: "Buffering Full Audio...",
+        paused: "Paused",
+        fallbackMsg: "Backup Focus Stream"
+      }
+    };
+
+    // Full-length free tracks hosted on reliable CORS-enabled archives
+    const FULL_STARTER_TRACKS = [
+      {
+        id: "full-1",
+        title: "Midnight Lo-Fi Study Session (Full Track)",
+        artist: "Aman Studio • Chill Beats",
+        durationSec: 215,
+        artwork: "",
+        url: "https://archive.org/download/royalty-free-music/Chill%20LoFi%20%28Royalty%20Free%20Music%29.flac",
+        fallbackFreqs: [261.63, 329.63, 392.0, 493.88]
+      },
+      {
+        id: "full-2",
+        title: "Calm Piano & Rain (Full Track)",
+        artist: "Acoustic Focus",
+        durationSec: 198,
+        artwork: "",
+        url: "https://archive.org/download/royalty-free-music/Calm%20Piano%20Beat%20%28Royalty%20Free%20Music%29.flac",
+        fallbackFreqs: [220.0, 261.63, 329.63, 392.0]
+      },
+      {
+        id: "full-3",
+        title: "Evening Chilled Keys (Full Track)",
+        artist: "Late Night Vibes",
+        durationSec: 240,
+        artwork: "",
+        url: "https://archive.org/download/royalty-free-music/Chilled%20Piano%20%28Royalty%20Free%20Music%29.flac",
+        fallbackFreqs: [293.66, 329.63, 392.0, 440.0]
+      }
+    ];
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function App() {
+      const [lang, setLang] = useState("hinglish");
+      const t = TRANSLATIONS[lang];
+
+      const [activeView, setActiveView] = useState("discover");
+      const [searchQuery, setSearchQuery] = useState("");
+      const [searchResults, setSearchResults] = useState([]);
+      const [isSearching, setIsSearching] = useState(false);
+
+      const [likedTracks, setLikedTracks] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("pulseify_full_liked_v3") || "[]");
+        } catch {
+          return [];
+        }
+      });
+
+      const [playlists, setPlaylists] = useState(() => {
+        try {
+          return JSON.parse(
+            localStorage.getItem("pulseify_full_playlists_v3") ||
+              JSON.stringify([
+                { id: "pl-hindi", name: "Hindi Full Hits", tracks: [] },
+                { id: "pl-study", name: "Study & Chill", tracks: [] }
+              ])
+          );
+        } catch {
+          return [{ id: "pl-hindi", name: "Hindi Full Hits", tracks: [] }];
+        }
+      });
+
+      const [newPlaylistName, setNewPlaylistName] = useState("");
+      const [showPlaylistCreator, setShowPlaylistCreator] = useState(false);
+      const [pickerTrack, setPickerTrack] = useState(null);
+      const [showFullPlayer, setShowFullPlayer] = useState(false);
+      const [showQueueDrawer, setShowQueueDrawer] = useState(false);
+
+      // Player state
+      const [queue, setQueue] = useState(FULL_STARTER_TRACKS);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [statusText, setStatusText] = useState(t.ready);
+      const [currentTime, setCurrentTime] = useState(0);
+      const [duration, setDuration] = useState(0);
+      const [volume, setVolume] = useState(0.85);
+      const [isMuted, setIsMuted] = useState(false);
+      const [shuffle, setShuffle] = useState(false);
+      const [repeatMode, setRepeatMode] = useState("all"); // off | all | one
+      const [playbackRate, setPlaybackRate] = useState(1);
+      const [usingFallback, setUsingFallback] = useState(false);
+
+      const audioRef = useRef(null);
+      const miniVizRef = useRef(null);
+      const bigVizRef = useRef(null);
+      const synthCtxRef = useRef(null);
+      const synthTimerRef = useRef(null);
+      const synthStepRef = useRef(0);
+
+      useEffect(() => {
+        localStorage.setItem("pulseify_full_liked_v3", JSON.stringify(likedTracks));
+      }, [likedTracks]);
+
+      useEffect(() => {
+        localStorage.setItem("pulseify_full_playlists_v3", JSON.stringify(playlists));
+      }, [playlists]);
+
+      // Load initial full-length Hindi/Bollywood tracks from Audius decentralized music network
+      useEffect(() => {
+        searchFullSongs("Hindi Bollywood", false);
+      }, []);
+
+      // Keyboard shortcuts (Space = Play/Pause, Arrows = Seek)
+      useEffect(() => {
+        const onKey = (e) => {
+          if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+          if (e.code === "Space") {
+            e.preventDefault();
+            togglePlayPause();
+          } else if (e.code === "ArrowRight" && audioRef.current && !usingFallback) {
+            audioRef.current.currentTime = Math.min(duration, audioRef.current.currentTime + 5);
+          } else if (e.code === "ArrowLeft" && audioRef.current && !usingFallback) {
+            audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 5);
+          }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      });
+
+      // Live visualizer loop for both mini bar and expanded player
+      useEffect(() => {
+        let raf;
+        const drawCanvas = (canvas, barsCount) => {
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const gap = 3;
+          const w = (canvas.width - barsCount * gap) / barsCount;
+          const now = Date.now() / 150;
+          for (let i = 0; i < barsCount; i++) {
+            const v = isPlaying
+              ? Math.abs(Math.sin(now + i * 0.42) * Math.cos(now * 0.65 - i * 0.22))
+              : 0.08;
+            const h = Math.max(4, v * (canvas.height - 6));
+            ctx.fillStyle = isPlaying ? "#1db954" : "#334155";
+            ctx.fillRect(i * (w + gap), canvas.height - h, w, h);
+          }
+        };
+
+        const tick = () => {
+          drawCanvas(miniVizRef.current, 24);
+          drawCanvas(bigVizRef.current, 42);
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+      }, [isPlaying, showFullPlayer]);
+
+      // Full-Length Song Search via Audius Open API (returns complete tracks, not 30s previews)
+      async function searchFullSongs(rawQuery, switchTab = true) {
+        const q = rawQuery.trim();
+        if (!q) return;
+        setIsSearching(true);
+        setStatusText(t.searching);
+        if (switchTab) setActiveView("search");
+
+        try {
+          const endpoint = `https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(
+            q
+          )}&app_name=PulseifyWeb`;
+          const res = await fetch(endpoint);
+          const json = await res.json();
+          const items = Array.isArray(json?.data) ? json.data : [];
+
+          const mapped = items
+            .filter((item) => item && item.id)
+            .slice(0, 25)
+            .map((item) => ({
+              id: `audius-${item.id}`,
+              title: item.title || "Untitled Track",
+              artist: item.user?.name || "Independent Artist",
+              durationSec: item.duration || 0,
+              artwork:
+                item.artwork?.["480x480"] ||
+                item.artwork?.["150x150"] ||
+                "",
+              url: `https://discoveryprovider.audius.co/v1/tracks/${item.id}/stream?app_name=PulseifyWeb`,
+              fallbackFreqs: [261.63, 329.63, 392.0, 493.88]
+            }));
+
+          const finalTracks = mapped.length > 0 ? mapped : FULL_STARTER_TRACKS;
+          if (switchTab) {
+            setSearchResults(finalTracks);
+          } else {
+            setQueue(finalTracks);
+          }
+          setStatusText(t.ready);
+        } catch {
+          if (switchTab) setSearchResults(FULL_STARTER_TRACKS);
+          setStatusText(t.ready);
+        } finally {
+          setIsSearching(false);
+        }
+      }
+
+      function handleLocalFiles(e) {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const localItems = files.map((file, i) => ({
+          id: `local-${Date.now()}-${i}`,
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          artist: "Local Full Audio",
+          durationSec: 0,
+          artwork: "",
+          url: URL.createObjectURL(file),
+          fallbackFreqs: [261.63, 329.63, 392.0]
+        }));
+        const updated = [...localItems, ...queue];
+        setQueue(updated);
+        setActiveView("discover");
+        playFromList(updated, 0);
+      }
+
+      function stopFallback() {
+        if (synthTimerRef.current) {
+          clearInterval(synthTimerRef.current);
+          synthTimerRef.current = null;
+        }
+        setUsingFallback(false);
+      }
+
+      function startFallback(freqs = [261.63, 329.63, 392.0, 493.88]) {
+        stopFallback();
+        setUsingFallback(true);
+        setIsPlaying(true);
+        setStatusText(t.fallbackMsg);
+        setDuration(180);
+        setCurrentTime(0);
+
+        if (!synthCtxRef.current) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          synthCtxRef.current = new Ctx();
+        }
+        if (synthCtxRef.current.state === "suspended") {
+          synthCtxRef.current.resume().catch(() => {});
+        }
+
+        synthTimerRef.current = setInterval(() => {
+          const ctx = synthCtxRef.current;
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freqs[synthStepRef.current % freqs.length];
+          synthStepRef.current += 1;
+          const effVol = isMuted ? 0 : volume * 0.14;
+          gain.gain.setValueAtTime(effVol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.52);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.55);
+
+          setCurrentTime((prev) => {
+            if (prev + 0.65 >= 180) {
+              handleTrackEnded();
+              return 0;
+            }
+            return prev + 0.65;
+          });
+        }, 650);
+      }
+
+      function playFromList(list, index) {
+        if (!list || !list.length) return;
+        const safeIdx = ((index % list.length) + list.length) % list.length;
+        const track = list[safeIdx];
+
+        stopFallback();
+        setQueue(list);
+        setCurrentIndex(safeIdx);
+        setIsPlaying(true);
+        setStatusText(t.buffering);
+        setCurrentTime(0);
+        setDuration(track.durationSec || 0);
+
+        const audio = audioRef.current;
+        if (audio) {
+          audio.pause();
+          audio.src = track.url;
+          audio.volume = isMuted ? 0 : volume;
+          audio.playbackRate = playbackRate;
+          const p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => startFallback(track.fallbackFreqs));
+          }
+        }
+      }
+
+      function handleNext() {
+        if (!queue.length) return;
+        if (shuffle && queue.length > 1) {
+          let nextIdx = Math.floor(Math.random() * queue.length);
+          if (nextIdx === currentIndex) nextIdx = (currentIndex + 1) % queue.length;
+          playFromList(queue, nextIdx);
+        } else {
+          playFromList(queue, currentIndex + 1);
+        }
+      }
+
+      function handleTrackEnded() {
+        if (repeatMode === "one") {
+          if (usingFallback) {
+            setCurrentTime(0);
+          } else if (audioRef.current) {
+            audioRef.current.currentTime = 0;
+            audioRef.current.play().catch(() => {});
+          }
+          return;
+        }
+        if (repeatMode === "off" && currentIndex === queue.length - 1 && !shuffle) {
+          setIsPlaying(false);
+          setStatusText(t.paused);
+          stopFallback();
+          return;
+        }
+        handleNext();
+      }
+
+      function togglePlayPause() {
+        const track = queue[currentIndex];
+        if (!track) return;
+
+        if (isPlaying) {
+          setIsPlaying(false);
+          setStatusText(t.paused);
+          if (audioRef.current) audioRef.current.pause();
+          stopFallback();
+        } else if (usingFallback) {
+          startFallback(track.fallbackFreqs);
+        } else if (audioRef.current && audioRef.current.src) {
+          setIsPlaying(true);
+          setStatusText(t.playingFull);
+          audioRef.current.play().catch(() => startFallback(track.fallbackFreqs));
+        } else {
+          playFromList(queue, currentIndex);
+        }
+      }
+
+      function cycleRepeat() {
+        setRepeatMode((m) => (m === "off" ? "all" : m === "all" ? "one" : "off"));
+      }
+
+      function cycleSpeed() {
+        const nextSpeed = playbackRate === 1 ? 1.25 : playbackRate === 1.25 ? 1.5 : 1;
+        setPlaybackRate(nextSpeed);
+        if (audioRef.current) audioRef.current.playbackRate = nextSpeed;
+      }
+
+      function toggleLike(track, e) {
+        if (e) e.stopPropagation();
+        setLikedTracks((prev) => {
+          const exists = prev.some((x) => x.id === track.id);
+          return exists ? prev.filter((x) => x.id !== track.id) : [track, ...prev];
+        });
+      }
+
+      function createPlaylist(e) {
+        e.preventDefault();
+        const name = newPlaylistName.trim();
+        if (!name) return;
+        const id = `pl-${Date.now()}`;
+        setPlaylists((prev) => [...prev, { id, name, tracks: [] }]);
+        setNewPlaylistName("");
+        setShowPlaylistCreator(false);
+        setActiveView(`playlist:${id}`);
+      }
+
+      function addTrackToPlaylist(playlistId, track) {
+        setPlaylists((prev) =>
+          prev.map((pl) => {
+            if (pl.id !== playlistId) return pl;
+            if (pl.tracks.some((x) => x.id === track.id)) return pl;
+            return { ...pl, tracks: [...pl.tracks, track] };
+          })
+        );
+        setPickerTrack(null);
+      }
+
+      function removeTrackFromPlaylist(playlistId, trackId, e) {
+        e.stopPropagation();
+        setPlaylists((prev) =>
+          prev.map((pl) =>
+            pl.id === playlistId
+              ? { ...pl, tracks: pl.tracks.filter((x) => x.id !== trackId) }
+              : pl
+          )
+        );
+      }
+
+      let displayedTracks = [];
+      let headingTitle = t.discover;
+      let activePlaylistObj = null;
+
+      if (activeView === "discover") {
+        displayedTracks = queue.length ? queue : FULL_STARTER_TRACKS;
+        headingTitle = t.discover;
+      } else if (activeView === "search") {
+        displayedTracks = searchResults;
+        headingTitle = searchQuery ? `Results for "${searchQuery}"` : t.searchTab;
+      } else if (activeView === "liked") {
+        displayedTracks = likedTracks;
+        headingTitle = t.likedTab;
+      } else if (activeView.startsWith("playlist:")) {
+        const plId = activeView.replace("playlist:", "");
+        activePlaylistObj = playlists.find((p) => p.id === plId);
+        displayedTracks = activePlaylistObj ? activePlaylistObj.tracks : [];
+        headingTitle = activePlaylistObj ? activePlaylistObj.name : t.playlistsTitle;
+      }
+
+      const currentTrack = queue[currentIndex] || FULL_STARTER_TRACKS[0];
+      const currentIsLiked = likedTracks.some((x) => x.id === currentTrack?.id);
+
+      return (
+        <div className="h-screen flex flex-col bg-[#090b0e] text-slate-100 select-none">
+          {/* Full-Length HTML5 Audio Engine */}
+          <audio
+            ref={audioRef}
+            onPlaying={() => {
+              if (!usingFallback) {
+                setIsPlaying(true);
+                setStatusText(t.playingFull);
+              }
+            }}
+            onWaiting={() => {
+              if (!usingFallback) setStatusText(t.buffering);
+            }}
+            onLoadedMetadata={(e) => {
+              if (!usingFallback && Number.isFinite(e.target.duration)) {
+                setDuration(e.target.duration);
+              }
+            }}
+            onTimeUpdate={(e) => {
+              if (!usingFallback) {
+                setCurrentTime(e.target.currentTime || 0);
+                if (Number.isFinite(e.target.duration) && e.target.duration > 0) {
+                  setDuration(e.target.duration);
+                }
+              }
+            }}
+            onEnded={handleTrackEnded}
+            onError={() => {
+              if (isPlaying && !usingFallback) {
+                startFallback(currentTrack?.fallbackFreqs);
+              }
+            }}
+          />
+
+          <div className="flex-1 flex min-h-0">
+            {/* Left Sidebar */}
+            <aside className="w-64 bg-[#050608] border-r border-white/10 p-4 hidden md:flex flex-col gap-4 shrink-0 overflow-y-auto">
+              <div className="flex items-center justify-between px-2">
+                <div className="flex items-center gap-2.5 font-bold text-lg tracking-tight">
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#1db954] shadow-[0_0_12px_#1db954]"></span>
+                  <span>{t.brand}</span>
+                </div>
+                <select
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value)}
+                  className="bg-[#151921] text-xs text-slate-200 border border-white/10 rounded-lg px-2 py-1 outline-none"
+                >
+                  <option value="en">EN</option>
+                  <option value="hi">हिंदी</option>
+                  <option value="hinglish">Hinglish</option>
+                </select>
+              </div>
+
+              <nav className="flex flex-col gap-1">
+                <button
+                  onClick={() => setActiveView("discover")}
+                  className={`text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                    activeView === "discover" ? "bg-[#1a1f29] text-white" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  🏠 {t.discover}
+                </button>
+                <button
+                  onClick={() => setActiveView("search")}
+                  className={`text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                    activeView === "search" ? "bg-[#1a1f29] text-white" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  🔍 {t.searchTab}
+                </button>
+                <button
+                  onClick={() => setActiveView("liked")}
+                  className={`text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                    activeView === "liked" ? "bg-[#1a1f29] text-white" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  💚 {t.likedTab} ({likedTracks.length})
+                </button>
+              </nav>
+
+              {/* Local Audio Upload */}
+              <label className="cursor-pointer bg-[#141820] hover:bg-[#1c222d] border border-dashed border-white/15 rounded-xl px-3 py-2.5 text-center text-xs font-semibold text-slate-200 transition">
+                {t.addLocal}
+                <input type="file" accept="audio/*" multiple hidden onChange={handleLocalFiles} />
+              </label>
+
+              {/* Playlists */}
+              <div className="border-t border-white/10 pt-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between px-2">
+                  <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+                    {t.playlistsTitle}
+                  </span>
+                  <button
+                    onClick={() => setShowPlaylistCreator((s) => !s)}
+                    className="text-xs text-[#1db954] hover:underline font-semibold"
+                  >
+                    {t.newPlaylist}
+                  </button>
+                </div>
+
+                {showPlaylistCreator && (
+                  <form onSubmit={createPlaylist} className="flex gap-1.5 px-1">
+                    <input
+                      type="text"
+                      value={newPlaylistName}
+                      onChange={(e) => setNewPlaylistName(e.target.value)}
+                      placeholder={t.playlistPlaceholder}
+                      className="flex-1 bg-[#141820] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-[#1db954] text-black font-bold text-xs px-2.5 py-1.5 rounded-lg"
+                    >
+                      +
+                    </button>
+                  </form>
+                )}
+
+                <div className="flex flex-col gap-1">
+                  {playlists.map((pl) => (
+                    <button
+                      key={pl.id}
+                      onClick={() => setActiveView(`playlist:${pl.id}`)}
+                      className={`text-left px-3 py-2 rounded-xl text-sm truncate transition ${
+                        activeView === `playlist:${pl.id}`
+                          ? "bg-[#1a1f29] text-white font-semibold"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      🎵 {pl.name} <span className="text-xs text-slate-500">({pl.tracks.length})</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 overflow-y-auto p-5 md:p-7 bg-gradient-to-b from-[#132a1f] via-[#090b0e] to-[#090b0e]">
+              {/* Search & Status Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    searchFullSongs(searchQuery, true);
+                  }}
+                  className="flex items-center gap-2 flex-1 max-w-xl"
+                >
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    className="flex-1 bg-[#181d26] border border-white/10 focus:border-[#1db954] rounded-full px-4 py-2.5 text-sm text-white outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSearching}
+                    className="bg-[#1db954] hover:bg-[#1ed760] text-black font-bold text-sm px-5 py-2.5 rounded-full transition"
+                  >
+                    {isSearching ? "..." : t.searchBtn}
+                  </button>
+                </form>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={lang}
+                    onChange={(e) => setLang(e.target.value)}
+                    className="md:hidden bg-[#181d26] text-xs text-white border border-white/10 rounded-lg px-2 py-1.5"
+                  >
+                    <option value="en">EN</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="hinglish">Hinglish</option>
+                  </select>
+                  <span className="text-xs font-semibold text-[#1db954] bg-[#1db954]/10 border border-[#1db954]/30 px-3 py-1.5 rounded-full">
+                    {statusText}
+                  </span>
+                </div>
+              </div>
+
+              {/* Quick Category Pills */}
+              <div className="flex flex-wrap gap-2 mb-6">
+                {[
+                  { label: "🇮🇳 Hindi Bollywood", q: "Hindi Bollywood" },
+                  { label: "🎤 Arijit Singh", q: "Arijit Singh" },
+                  { label: "🔥 Punjabi Hits", q: "Punjabi Hits" },
+                  { label: "🎧 Hindi Lo-Fi", q: "Hindi Lofi" },
+                  { label: "🎸 Acoustic & Chill", q: "Acoustic Chill" }
+                ].map((chip) => (
+                  <button
+                    key={chip.q}
+                    onClick={() => {
+                      setSearchQuery(chip.q);
+                      searchFullSongs(chip.q, true);
+                    }}
+                    className="bg-[#161b24] hover:bg-[#222936] border border-white/10 text-xs font-semibold px-3.5 py-1.5 rounded-full transition"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Mobile Tabs */}
+              <div className="flex md:hidden gap-2 overflow-x-auto pb-3 mb-3">
+                <button
+                  onClick={() => setActiveView("discover")}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${
+                    activeView === "discover" ? "bg-white text-black" : "bg-[#161b24] text-slate-300"
+                  }`}
+                >
+                  {t.discover}
+                </button>
+                <button
+                  onClick={() => setActiveView("liked")}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${
+                    activeView === "liked" ? "bg-white text-black" : "bg-[#161b24] text-slate-300"
+                  }`}
+                >
+                  💚 {t.likedTab}
+                </button>
+                {playlists.map((pl) => (
+                  <button
+                    key={pl.id}
+                    onClick={() => setActiveView(`playlist:${pl.id}`)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${
+                      activeView === `playlist:${pl.id}` ? "bg-white text-black" : "bg-[#161b24] text-slate-300"
+                    }`}
+                  >
+                    🎵 {pl.name}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between mb-4">
+                <h1 className="text-xl md:text-2xl font-bold">{headingTitle}</h1>
+                <button
+                  onClick={() => playFromList(displayedTracks, 0)}
+                  className="bg-[#1db954] hover:bg-[#1ed760] text-black font-bold text-xs px-4 py-2 rounded-full transition"
+                >
+                  ▶ Play All
+                </button>
+              </div>
+
+              {/* Song List */}
+              {displayedTracks.length === 0 ? (
+                <div className="bg-[#131720] border border-white/10 rounded-2xl p-6 text-sm text-slate-400">
+                  {t.noSongs}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  {displayedTracks.map((track, idx) => {
+                    const active = currentTrack?.id === track.id && isPlaying;
+                    const liked = likedTracks.some((x) => x.id === track.id);
+
+                    return (
+                      <div
+                        key={track.id}
+                        onClick={() => playFromList(displayedTracks, idx)}
+                        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl cursor-pointer transition ${
+                          active ? "bg-[#1db954]/15 border border-[#1db954]/35" : "hover:bg-white/5"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span className={`w-6 text-center text-xs font-bold ${active ? "text-[#1db954]" : "text-slate-400"}`}>
+                            {active ? "♪" : idx + 1}
+                          </span>
+
+                          {track.artwork ? (
+                            <img src={track.artwork} alt="" className="w-11 h-11 rounded-lg object-cover bg-slate-800 shrink-0" />
+                          ) : (
+                            <div className="w-11 h-11 rounded-lg bg-[#1d2330] flex items-center justify-center text-base shrink-0">
+                              🎵
+                            </div>
+                          )}
+
+                          <div className="min-w-0">
+                            <div className={`text-sm font-semibold truncate ${active ? "text-[#1db954]" : "text-white"}`}>
+                              {track.title}
+                            </div>
+                            <div className="text-xs text-slate-400 truncate">
+                              {track.artist} {track.durationSec ? `• ${formatTime(track.durationSec)}` : "• Full Track"}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={(e) => toggleLike(track, e)}
+                            className={`px-2 py-1 text-base ${liked ? "text-[#1db954]" : "text-slate-400 hover:text-white"}`}
+                          >
+                            {liked ? "♥" : "♡"}
+                          </button>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPickerTrack(track);
+                            }}
+                            className="bg-[#1e2430] hover:bg-[#2a3242] text-xs font-semibold px-2.5 py-1.5 rounded-lg text-slate-200"
+                          >
+                            {t.addPlaylist}
+                          </button>
+
+                          {activePlaylistObj && (
+                            <button
+                              onClick={(e) => removeTrackFromPlaylist(activePlaylistObj.id, track.id, e)}
+                              className="text-xs text-rose-400 hover:text-rose-300 px-2 py-1"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </main>
+          </div>
+
+          {/* Add to Playlist Modal */}
+          {pickerTrack && (
+            <div onClick={() => setPickerTrack(null)} className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+              <div onClick={(e) => e.stopPropagation()} className="bg-[#151922] border border-white/15 rounded-2xl p-5 w-full max-w-sm flex flex-col gap-3">
+                <h3 className="font-bold text-base">Add "{pickerTrack.title}"</h3>
+                <div className="flex flex-col gap-1.5">
+                  {playlists.map((pl) => (
+                    <button
+                      key={pl.id}
+                      onClick={() => addTrackToPlaylist(pl.id, pickerTrack)}
+                      className="text-left bg-[#1f2532] hover:bg-[#2a3242] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex justify-between"
+                    >
+                      <span>🎵 {pl.name}</span>
+                      <span className="text-xs text-slate-400">{pl.tracks.length}</span>
+                    </button>
+                  ))}
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const name = newPlaylistName.trim();
+                    if (!name) return;
+                    const id = `pl-${Date.now()}`;
+                    setPlaylists((prev) => [...prev, { id, name, tracks: [pickerTrack] }]);
+                    setNewPlaylistName("");
+                    setPickerTrack(null);
+                  }}
+                  className="flex gap-2 pt-2 border-t border-white/10"
+                >
+                  <input
+                    type="text"
+                    value={newPlaylistName}
+                    onChange={(e) => setNewPlaylistName(e.target.value)}
+                    placeholder={t.playlistPlaceholder}
+                    className="flex-1 bg-[#0e1117] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white outline-none"
+                  />
+                  <button type="submit" className="bg-[#1db954] text-black font-bold text-xs px-3 py-1.5 rounded-lg">
+                    Create &amp; Add
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* Full-Screen / Expanded Player Modal */}
+          {showFullPlayer && (
+            <div className="fixed inset-0 bg-[#090b0e]/95 backdrop-blur-xl z-50 flex flex-col justify-between p-6">
+              <div className="max-w-2xl w-full mx-auto flex items-center justify-between">
+                <span className="text-xs uppercase tracking-widest text-[#1db954] font-bold">{t.fullPlayer}</span>
+                <button
+                  onClick={() => setShowFullPlayer(false)}
+                  className="bg-[#1a1f29] hover:bg-[#252c3a] px-4 py-1.5 rounded-full text-xs font-semibold"
+                >
+                  ✕ {t.close}
+                </button>
+              </div>
+
+              <div className="max-w-md w-full mx-auto flex flex-col items-center text-center gap-5">
+                {currentTrack?.artwork ? (
+                  <img src={currentTrack.artwork} alt="" className="w-56 h-56 rounded-3xl object-cover shadow-2xl border border-white/10" />
+                ) : (
+                  <div className="w-56 h-56 rounded-3xl bg-gradient-to-br from-[#1db954]/25 to-[#181d26] border border-white/10 flex items-center justify-center text-6xl shadow-2xl">
+                    🎵
+                  </div>
+                )}
+
+                <div>
+                  <h2 className="text-xl font-bold">{currentTrack?.title}</h2>
+                  <p className="text-sm text-slate-400 mt-1">{currentTrack?.artist}</p>
+                </div>
+
+                <canvas ref={bigVizRef} width="320" height="44" className="w-full rounded-xl bg-black/40" />
+
+                <div className="w-full flex flex-col gap-1.5">
+                  <input
+                    type="range"
+                    min="0"
+                    max={duration || 100}
+                    step="0.5"
+                    value={currentTime}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      setCurrentTime(val);
+                      if (!usingFallback && audioRef.current) audioRef.current.currentTime = val;
+                    }}
+                    className="w-full cursor-pointer"
+                  />
+                  <div className="flex justify-between text-xs text-slate-400">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center gap-6">
+                  <button
+                    onClick={() => setShuffle((s) => !s)}
+                    className={`text-sm font-bold ${shuffle ? "text-[#1db954]" : "text-slate-400"}`}
+                  >
+                    🔀
+                  </button>
+                  <button onClick={() => playFromList(queue, currentIndex - 1)} className="text-xl text-slate-200 hover:text-white">
+                    ⏮
+                  </button>
+                  <button
+                    onClick={togglePlayPause}
+                    className="w-14 h-14 rounded-full bg-[#1db954] hover:bg-[#1ed760] text-black text-xl font-bold flex items-center justify-center shadow-lg"
+                  >
+                    {isPlaying ? "⏸" : "▶"}
+                  </button>
+                  <button onClick={handleNext} className="text-xl text-slate-200 hover:text-white">
+                    ⏭
+                  </button>
+                  <button
+                    onClick={cycleRepeat}
+                    className={`text-xs font-bold px-2 py-1 rounded ${repeatMode !== "off" ? "text-[#1db954]" : "text-slate-400"}`}
+                  >
+                    🔁 {repeatMode === "one" ? "1" : repeatMode === "all" ? "All" : ""}
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-w-md w-full mx-auto flex items-center justify-between text-xs text-slate-400">
+                <button onClick={cycleSpeed} className="bg-[#181d26] px-3 py-1.5 rounded-lg font-semibold text-slate-200">
+                  Speed: {playbackRate}x
+                </button>
+                <button onClick={(e) => toggleLike(currentTrack, e)} className="bg-[#181d26] px-3 py-1.5 rounded-lg font-semibold text-slate-200">
+                  {currentIsLiked ? "💚 Liked" : "♡ Like Song"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Queue Drawer */}
+          {showQueueDrawer && (
+            <div onClick={() => setShowQueueDrawer(false)} className="fixed inset-0 bg-black/65 z-50 flex justify-end">
+              <div onClick={(e) => e.stopPropagation()} className="w-80 max-w-full bg-[#11151c] border-l border-white/10 p-4 flex flex-col gap-3 overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-sm">{t.queueTitle} ({queue.length})</h3>
+                  <button onClick={() => setShowQueueDrawer(false)} className="text-xs text-slate-400 hover:text-white">✕</button>
+                </div>
+                {queue.map((item, idx) => (
+                  <div
+                    key={`${item.id}-${idx}`}
+                    onClick={() => playFromList(queue, idx)}
+                    className={`p-2.5 rounded-xl cursor-pointer text-xs flex items-center justify-between gap-2 ${
+                      idx === currentIndex ? "bg-[#1db954]/15 text-[#1db954] font-bold" : "hover:bg-white/5 text-slate-300"
+                    }`}
+                  >
+                    <span className="truncate">{idx + 1}. {item.title}</span>
+                    <span className="text-[11px] text-slate-500 shrink-0">{item.durationSec ? formatTime(item.durationSec) : ""}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Full-Featured Player Bar */}
+          <footer className="bg-[#11151c] border-t border-white/10 px-4 py-3 grid grid-cols-1 md:grid-cols-3 items-center gap-3">
+            {/* Track Info + Expand Trigger */}
+            <div className="flex items-center justify-between md:justify-start gap-3 min-w-0">
+              <div onClick={() => setShowFullPlayer(true)} className="flex items-center gap-3 min-w-0 cursor-pointer group">
+                {currentTrack?.artwork ? (
+                  <img src={currentTrack.artwork} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 group-hover:scale-105 transition" />
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-[#1d2330] flex items-center justify-center shrink-0">🎵</div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold truncate group-hover:text-[#1db954] transition">
+                    {currentTrack?.title}
+                  </div>
+                  <div className="text-xs text-slate-400 truncate">{currentTrack?.artist}</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button onClick={(e) => toggleLike(currentTrack, e)} className={`text-base ${currentIsLiked ? "text-[#1db954]" : "text-slate-400"}`}>
+                  {currentIsLiked ? "♥" : "♡"}
+                </button>
+                <button
+                  onClick={() => setShowFullPlayer(true)}
+                  className="md:hidden bg-[#1c222e] px-2.5 py-1 rounded-lg text-xs font-semibold"
+                >
+                  ⤢
+                </button>
+              </div>
+            </div>
+
+            {/* Center Playback Controls + Full Seekbar */}
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => setShuffle((s) => !s)}
+                  className={`text-xs font-bold ${shuffle ? "text-[#1db954]" : "text-slate-400 hover:text-white"}`}
+                  title="Shuffle"
+                >
+                  🔀
+                </button>
+                <button onClick={() => playFromList(queue, currentIndex - 1)} className="text-slate-300 hover:text-white text-base">
+                  ⏮
+                </button>
+                <button
+                  onClick={togglePlayPause}
+                  className="w-9 h-9 rounded-full bg-white hover:bg-[#1db954] text-black font-bold flex items-center justify-center transition"
+                >
+                  {isPlaying ? "⏸" : "▶"}
+                </button>
+                <button onClick={handleNext} className="text-slate-300 hover:text-white text-base">
+                  ⏭
+                </button>
+                <button
+                  onClick={cycleRepeat}
+                  className={`text-xs font-bold ${repeatMode !== "off" ? "text-[#1db954]" : "text-slate-400 hover:text-white"}`}
+                  title="Repeat"
+                >
+                  🔁{repeatMode === "one" ? "1" : ""}
+                </button>
+              </div>
+
+              <div className="w-full max-w-md flex items-center gap-2 text-[11px] text-slate-400">
+                <span>{formatTime(currentTime)}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max={duration || 100}
+                  step="0.5"
+                  value={currentTime}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    setCurrentTime(val);
+                    if (!usingFallback && audioRef.current) audioRef.current.currentTime = val;
+                  }}
+                  className="flex-1 cursor-pointer"
+                />
+                <span>{formatTime(duration)}</span>
+              </div>
+            </div>
+
+            {/* Right System Controls (Visualizer, Speed, Queue, Full Player, Volume) */}
+            <div className="hidden md:flex items-center justify-end gap-2.5">
+              <canvas ref={miniVizRef} width="96" height="26" className="rounded bg-black/40" />
+              <button onClick={cycleSpeed} className="bg-[#1b202b] hover:bg-[#252c3b] text-[11px] font-bold px-2 py-1 rounded">
+                {playbackRate}x
+              </button>
+              <button onClick={() => setShowQueueDrawer(true)} className="bg-[#1b202b] hover:bg-[#252c3b] text-[11px] font-bold px-2.5 py-1 rounded">
+                Queue
+              </button>
+              <button onClick={() => setShowFullPlayer(true)} className="bg-[#1b202b] hover:bg-[#252c3b] text-[11px] font-bold px-2.5 py-1 rounded">
+                ⤢
+              </button>
+              <button
+                onClick={() => {
+                  const nextMute = !isMuted;
+                  setIsMuted(nextMute);
+                  if (audioRef.current) audioRef.current.volume = nextMute ? 0 : volume;
+                }}
+                className="text-xs text-slate-300"
+              >
+                {isMuted || volume === 0 ? "🔇" : "🔊"}
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.02"
+                value={isMuted ? 0 : volume}
+                onChange={(e) => {
+                  const v = parseFloat(e.target.value);
+                  setVolume(v);
+                  setIsMuted(v === 0);
+                  if (audioRef.current) audioRef.current.volume = v;
+                }}
+                className="w-20 cursor-pointer"
+              />
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
