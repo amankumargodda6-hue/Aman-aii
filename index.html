@@ -1,1 +1,167 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Online Song Player</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #121212;
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .box {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid #333;
+      background: #1e1e1e;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #1db954;
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 13px;
+      color: #4ade80;
+    }
+    .song {
+      background: #1c1c1c;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .song:hover {
+      background: #282828;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .artist {
+      font-size: 12px;
+      color: #aaa;
+    }
+    audio {
+      width: 100%;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Song Player</h2>
+
+    <div class="search-row">
+      <input id="searchBox" type="text" placeholder="Song ya singer ka naam likho (e.g. Arijit Singh)" />
+      <button id="searchBtn" type="button">Search</button>
+    </div>
+
+    <div id="status" class="status">Ready</div>
+    <div id="nowPlaying" class="title">Koi song nahi chal raha</div>
+    <audio id="player" controls></audio>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const searchBox = document.getElementById("searchBox");
+    const searchBtn = document.getElementById("searchBtn");
+    const statusEl = document.getElementById("status");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const player = document.getElementById("player");
+    const listEl = document.getElementById("list");
+
+    async function loadSongs(term) {
+      statusEl.textContent = "Songs load ho rahe hain...";
+      listEl.innerHTML = "";
+
+      try {
+        const res = await fetch(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=15`
+        );
+        const data = await res.json();
+        const songs = (data.results || []).filter((s) => s.previewUrl);
+
+        if (!songs.length) {
+          statusEl.textContent = "Koi song nahi mila, dobara try karo.";
+          return;
+        }
+
+        statusEl.textContent = `${songs.length} songs mile — kisi par tap karo.`;
+
+        songs.forEach((song) => {
+          const div = document.createElement("div");
+          div.className = "song";
+          div.innerHTML = `
+            <div>
+              <div class="title">${song.trackName}</div>
+              <div class="artist">${song.artistName}</div>
+            </div>
+            <span>▶</span>
+          `;
+
+          div.addEventListener("click", () => {
+            nowPlaying.textContent = `${song.trackName} — ${song.artistName}`;
+            statusEl.textContent = "Play ho raha hai...";
+            player.src = song.previewUrl;
+            player.play().catch((err) => {
+              statusEl.textContent = `Play error: ${err.message}`;
+            });
+          });
+
+          listEl.appendChild(div);
+        });
+      } catch (err) {
+        statusEl.textContent = `Network/Search error: ${err.message}`;
+      }
+    }
+
+    searchBtn.addEventListener("click", () => {
+      const q = searchBox.value.trim() || "Hindi Hits";
+      loadSongs(q);
+    });
+
+    searchBox.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const q = searchBox.value.trim() || "Hindi Hits";
+        loadSongs(q);
+      }
+    });
+
+    player.addEventListener("error", () => {
+      statusEl.textContent = "Is song ka audio stream error de raha hai — dusra song try karo.";
+    });
+
+    loadSongs("Hindi Hits");
+  </script>
+</body>
+</html>
