@@ -3,162 +3,497 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple YouTube Player</title>
+  <title>Aman Tube — YouTube Style Player</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Roboto", system-ui, -apple-system, sans-serif;
     }
 
     body {
       background: #0f0f0f;
-      color: #ffffff;
+      color: #f1f1f1;
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .player-box {
-      width: 100%;
-      max-width: 640px;
-      display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
-    h1 {
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .input-row {
+    /* Top YouTube-style Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 15, 15, 0.96);
+      border-bottom: 1px solid #272727;
+      padding: 10px 16px;
       display: flex;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    input {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .yt-badge {
+      background: #ff0033;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      line-height: 1;
+    }
+
+    .search-box {
       flex: 1;
-      padding: 11px 14px;
-      border-radius: 10px;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      background: #121212;
       border: 1px solid #303030;
-      background: #1c1c1c;
-      color: #ffffff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .search-box:focus-within {
+      border-color: #3ea6ff;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 9px 16px;
       font-size: 14px;
       outline: none;
     }
 
-    input:focus {
-      border-color: #ff0033;
-    }
-
-    button {
-      padding: 11px 18px;
-      border-radius: 10px;
+    .search-box button {
+      background: #222222;
+      color: #fff;
       border: none;
-      background: #ff0033;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
+      border-left: 1px solid #303030;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    button:hover {
-      background: #e0002c;
+    .search-box button:hover {
+      background: #2f2f2f;
     }
 
-    .screen {
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select {
+      background: #222222;
+      color: #fff;
+      border: 1px solid #383838;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Layout */
+    .shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      max-width: 1320px;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      border-right: 1px solid #272727;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #f1f1f1;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .side-btn:hover {
+      background: #272727;
+    }
+
+    .side-btn.active {
+      background: #272727;
+      font-weight: 700;
+    }
+
+    .main {
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: #272727;
+      color: #f1f1f1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: #383838;
+    }
+
+    .player-card {
+      background: #181818;
+      border: 1px solid #272727;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #262626;
     }
 
-    iframe {
+    .video-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .video-stage iframe {
       width: 100%;
       height: 100%;
       border: 0;
     }
 
-    .msg {
-      font-size: 13px;
+    .meta-bar {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .video-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .video-sub {
+      font-size: 12px;
       color: #aaaaaa;
+      margin-top: 3px;
+    }
+
+    .pill-action {
+      background: #272727;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-action:hover {
+      background: #383838;
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-item {
+      background: #181818;
+      border: 1px solid #272727;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .saved-item:hover {
+      background: #222222;
+    }
+
+    @media (max-width: 780px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid #272727;
+        padding: 8px 12px;
+      }
+      .side-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="player-box">
-    <h1>YouTube Player</h1>
+  <header class="topbar">
+    <div class="brand">
+      <span class="yt-badge">▶</span>
+      <span id="appTitle">Aman Tube</span>
+    </div>
 
-    <div class="input-row">
+    <form id="linkForm" class="search-box">
       <input
-        id="ytLink"
+        id="linkInput"
         type="text"
         placeholder="YouTube link ya Video ID paste karo..."
       />
-      <button id="playBtn" type="button">Play</button>
-    </div>
+      <button id="playBtn" type="submit">Play</button>
+    </form>
 
-    <div class="screen">
-      <iframe
-        id="ytFrame"
-        src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
-        title="YouTube video player"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-      ></iframe>
+    <div class="right-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="hinglish">Hinglish</option>
+        <option value="hi">हिंदी</option>
+        <option value="en">English</option>
+      </select>
     </div>
+  </header>
 
-    <div id="msg" class="msg">Koi bhi YouTube link daal kar Play dabao.</div>
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="side-btn active" data-tab="home" type="button">🏠 <span id="navHome">Home</span></button>
+      <button class="side-btn" data-tab="music" type="button">🎵 <span id="navMusic">Music</span></button>
+      <button class="side-btn" data-tab="saved" type="button">🔖 <span id="navSaved">Saved</span></button>
+    </aside>
+
+    <main class="main">
+      <div class="chips">
+        <button class="chip" data-id="dQw4w9WgXcQ" type="button">Demo Track 1</button>
+        <button class="chip" data-id="jfKfPfyJRdk" type="button">Lo-Fi Radio</button>
+      </div>
+
+      <section class="player-card">
+        <div class="video-stage">
+          <iframe
+            id="playerFrame"
+            src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
+            title="YouTube Player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="meta-bar">
+          <div>
+            <div id="nowTitle" class="video-title">Video ID: dQw4w9WgXcQ</div>
+            <div id="nowStatus" class="video-sub">YouTube link paste karke Play dabao.</div>
+          </div>
+          <button id="saveBtn" class="pill-action" type="button">+ Save Link</button>
+        </div>
+      </section>
+
+      <div id="savedContainer" class="saved-list"></div>
+    </main>
   </div>
 
   <script>
-    const ytLink = document.getElementById("ytLink");
+    const UI = {
+      hinglish: {
+        title: "Aman Tube",
+        home: "Home",
+        music: "Music",
+        saved: "Saved",
+        ph: "YouTube link ya Video ID paste karo...",
+        play: "Play",
+        save: "+ Save Link",
+        savedBadge: "Saved",
+        ready: "YouTube link paste karke Play dabao.",
+        playing: "Chal raha hai — Video ID: ",
+        bad: "Sahi YouTube link ya 11-letter Video ID daalo."
+      },
+      hi: {
+        title: "अमन ट्यूब",
+        home: "होम",
+        music: "संगीत",
+        saved: "सहेजे गए",
+        ph: "यूट्यूब लिंक या वीडियो ID पेस्ट करें...",
+        play: "चलाएं",
+        save: "+ लिंक सेव करें",
+        savedBadge: "सेव हो गया",
+        ready: "यूट्यूब लिंक डालकर चलाएं दबाएं।",
+        playing: "चल रहा है — वीडियो ID: ",
+        bad: "कृपया सही यूट्यूब लिंक या 11 अक्षरों की वीडियो ID डालें।"
+      },
+      en: {
+        title: "Aman Tube",
+        home: "Home",
+        music: "Music",
+        saved: "Saved",
+        ph: "Paste a YouTube link or Video ID...",
+        play: "Play",
+        save: "+ Save Link",
+        savedBadge: "Saved",
+        ready: "Paste a YouTube link and press Play.",
+        playing: "Now playing — Video ID: ",
+        bad: "Enter a valid YouTube URL or 11-character Video ID."
+      }
+    };
+
+    const STORAGE_KEY = "aman_tube_saved_v1";
+    let lang = "hinglish";
+    let currentId = "dQw4w9WgXcQ";
+    let savedList = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const appTitle = document.getElementById("appTitle");
+    const navHome = document.getElementById("navHome");
+    const navMusic = document.getElementById("navMusic");
+    const navSaved = document.getElementById("navSaved");
+    const linkForm = document.getElementById("linkForm");
+    const linkInput = document.getElementById("linkInput");
     const playBtn = document.getElementById("playBtn");
-    const ytFrame = document.getElementById("ytFrame");
-    const msg = document.getElementById("msg");
+    const langSelect = document.getElementById("langSelect");
+    const playerFrame = document.getElementById("playerFrame");
+    const nowTitle = document.getElementById("nowTitle");
+    const nowStatus = document.getElementById("nowStatus");
+    const saveBtn = document.getElementById("saveBtn");
+    const savedContainer = document.getElementById("savedContainer");
 
-    function getYouTubeId(text) {
-      const clean = (text || "").trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
-
+    function extractId(raw) {
+      const s = (raw || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
       try {
-        const u = new URL(clean);
-        if (u.hostname.includes("youtu.be")) {
-          return u.pathname.replace("/", "").slice(0, 11);
-        }
-        if (u.searchParams.get("v")) {
-          return u.searchParams.get("v").slice(0, 11);
-        }
+        const u = new URL(s);
+        if (u.hostname.includes("youtu.be")) return u.pathname.replace("/", "").slice(0, 11);
+        if (u.searchParams.get("v")) return u.searchParams.get("v").slice(0, 11);
         const parts = u.pathname.split("/").filter(Boolean);
         const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
-        if (idx !== -1 && parts[idx + 1]) {
-          return parts[idx + 1].slice(0, 11);
-        }
+        if (idx !== -1 && parts[idx + 1]) return parts[idx + 1].slice(0, 11);
       } catch {}
-
-      const found = clean.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
-      return found ? found[1] : null;
+      const m = s.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
     }
 
-    function playVideo() {
-      const id = getYouTubeId(ytLink.value);
+    function loadVideo(id) {
+      const t = UI[lang];
       if (!id) {
-        msg.textContent = "Sahi YouTube link ya 11-letter Video ID daalo.";
+        nowStatus.textContent = t.bad;
         return;
       }
-      ytFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-      msg.textContent = `Chal raha hai: ${id}`;
+      currentId = id;
+      playerFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+      nowTitle.textContent = `Video ID: ${id}`;
+      nowStatus.textContent = `${t.playing}${id}`;
     }
 
-    playBtn.addEventListener("click", playVideo);
-    ytLink.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") playVideo();
+    function applyLang() {
+      const t = UI[lang];
+      appTitle.textContent = t.title;
+      navHome.textContent = t.home;
+      navMusic.textContent = t.music;
+      navSaved.textContent = `${t.saved} (${savedList.length})`;
+      linkInput.placeholder = t.ph;
+      playBtn.textContent = t.play;
+      saveBtn.textContent = t.save;
+      nowStatus.textContent = t.ready;
+    }
+
+    function renderSaved() {
+      savedContainer.innerHTML = "";
+      savedList.forEach((id) => {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+        row.innerHTML = `<span>▶ ${id}</span><span style="color:#aaa;">Open</span>`;
+        row.addEventListener("click", () => loadVideo(id));
+        savedContainer.appendChild(row);
+      });
+    }
+
+    langSelect.addEventListener("change", () => {
+      lang = langSelect.value;
+      applyLang();
     });
+
+    linkForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadVideo(extractId(linkInput.value));
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => loadVideo(chip.dataset.id));
+    });
+
+    document.querySelectorAll(".side-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".side-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (btn.dataset.tab === "music") {
+          loadVideo("jfKfPfyJRdk");
+        }
+      });
+    });
+
+    saveBtn.addEventListener("click", () => {
+      if (!currentId) return;
+      if (!savedList.includes(currentId)) {
+        savedList.unshift(currentId);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedList));
+        renderSaved();
+        applyLang();
+      }
+      saveBtn.textContent = UI[lang].savedBadge;
+      setTimeout(() => {
+        saveBtn.textContent = UI[lang].save;
+      }, 1200);
+    });
+
+    applyLang();
+    renderSaved();
   </script>
 </body>
 </html>
