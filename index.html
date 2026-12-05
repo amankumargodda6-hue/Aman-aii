@@ -3,497 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aman Tube — YouTube Style Player</title>
+  <title>Aman — Games Zone</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Roboto", system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background: #0f0f0f;
-      color: #f1f1f1;
+      background-color: #000000;
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Top YouTube-style Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 15, 15, 0.96);
-      border-bottom: 1px solid #272727;
-      padding: 10px 16px;
+    header {
+      background: #000000;
+      border-bottom: 1px solid #1a1a1a;
+      padding: 16px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .logo {
       font-size: 18px;
       font-weight: 700;
-      letter-spacing: -0.3px;
+      letter-spacing: 0.4px;
     }
 
-    .yt-badge {
-      background: #ff0033;
-      color: #fff;
+    .badge {
       font-size: 12px;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 7px;
-      line-height: 1;
-    }
-
-    .search-box {
-      flex: 1;
-      max-width: 540px;
-      display: flex;
-      align-items: center;
-      background: #121212;
-      border: 1px solid #303030;
+      color: #888888;
+      border: 1px solid #222222;
+      padding: 4px 10px;
       border-radius: 999px;
-      overflow: hidden;
     }
 
-    .search-box:focus-within {
-      border-color: #3ea6ff;
-    }
-
-    .search-box input {
+    main {
       flex: 1;
-      background: transparent;
-      border: none;
-      color: #fff;
-      padding: 9px 16px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search-box button {
-      background: #222222;
-      color: #fff;
-      border: none;
-      border-left: 1px solid #303030;
-      padding: 9px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .search-box button:hover {
-      background: #2f2f2f;
-    }
-
-    .right-tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    select {
-      background: #222222;
-      color: #fff;
-      border: 1px solid #383838;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-    }
-
-    /* Layout */
-    .shell {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 210px 1fr;
-      max-width: 1320px;
+      max-width: 960px;
       width: 100%;
       margin: 0 auto;
-    }
-
-    .sidebar {
-      border-right: 1px solid #272727;
-      padding: 14px 10px;
+      padding: 24px 18px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 20px;
     }
 
-    .side-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: #f1f1f1;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .side-btn:hover {
-      background: #272727;
-    }
-
-    .side-btn.active {
-      background: #272727;
+    .section-title {
+      font-size: 20px;
       font-weight: 700;
     }
 
-    .main {
-      padding: 18px 20px 32px;
+    .section-sub {
+      font-size: 13px;
+      color: #888888;
+      margin-top: 4px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: #0a0a0a;
+      border: 1px solid #1f1f1f;
+      border-radius: 14px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .chips {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      background: #272727;
-      color: #f1f1f1;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 600;
+      gap: 10px;
       cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
     }
 
-    .chip:hover {
-      background: #383838;
+    .game-card:hover,
+    .game-card.active {
+      border-color: #ffffff;
+      transform: translateY(-2px);
     }
 
-    .player-card {
-      background: #181818;
-      border: 1px solid #272727;
-      border-radius: 14px;
-      overflow: hidden;
+    .game-icon {
+      font-size: 28px;
     }
 
-    .video-stage {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-    }
-
-    .video-stage iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .meta-bar {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .video-title {
+    .game-name {
       font-size: 16px;
       font-weight: 700;
     }
 
-    .video-sub {
+    .game-desc {
       font-size: 12px;
-      color: #aaaaaa;
-      margin-top: 3px;
+      color: #888888;
+      line-height: 1.4;
     }
 
-    .pill-action {
-      background: #272727;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
+    .play-tag {
+      margin-top: auto;
+      align-self: flex-start;
+      background: #ffffff;
+      color: #000000;
       font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Game Arena */
+    .arena {
+      background: #050505;
+      border: 1px solid #1f1f1f;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .arena-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .score-pill {
+      font-size: 13px;
+      color: #cccccc;
+      background: #111111;
+      border: 1px solid #222222;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .btn {
+      background: #141414;
+      color: #ffffff;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .pill-action:hover {
-      background: #383838;
+    .btn:hover {
+      border-color: #ffffff;
     }
 
-    .saved-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .saved-item {
-      background: #181818;
-      border: 1px solid #272727;
+    canvas {
+      background: #000000;
+      border: 1px solid #262626;
       border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      font-size: 13px;
+      max-width: 100%;
     }
 
-    .saved-item:hover {
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .dpad button {
+      height: 44px;
+      background: #111111;
+      color: #ffffff;
+      border: 1px solid #262626;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dpad button:active {
       background: #222222;
     }
 
-    @media (max-width: 780px) {
-      .shell {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        flex-direction: row;
-        overflow-x: auto;
-        border-right: none;
-        border-bottom: 1px solid #272727;
-        padding: 8px 12px;
-      }
-      .side-btn {
-        width: auto;
-        white-space: nowrap;
-        padding: 8px 12px;
-        font-size: 13px;
-      }
+    /* Tic Tac Toe */
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 84px);
+      gap: 8px;
+    }
+
+    .ttt-cell {
+      width: 84px;
+      height: 84px;
+      background: #000000;
+      border: 1px solid #262626;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 32px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ttt-cell:hover {
+      border-color: #555555;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="yt-badge">▶</span>
-      <span id="appTitle">Aman Tube</span>
-    </div>
-
-    <form id="linkForm" class="search-box">
-      <input
-        id="linkInput"
-        type="text"
-        placeholder="YouTube link ya Video ID paste karo..."
-      />
-      <button id="playBtn" type="submit">Play</button>
-    </form>
-
-    <div class="right-tools">
-      <select id="langSelect" aria-label="Language">
-        <option value="hinglish">Hinglish</option>
-        <option value="hi">हिंदी</option>
-        <option value="en">English</option>
-      </select>
-    </div>
+  <header>
+    <div class="logo">AMAN</div>
+    <div class="badge">GAMES SECTION</div>
   </header>
 
-  <div class="shell">
-    <aside class="sidebar">
-      <button class="side-btn active" data-tab="home" type="button">🏠 <span id="navHome">Home</span></button>
-      <button class="side-btn" data-tab="music" type="button">🎵 <span id="navMusic">Music</span></button>
-      <button class="side-btn" data-tab="saved" type="button">🔖 <span id="navSaved">Saved</span></button>
-    </aside>
+  <main>
+    <div>
+      <h1 class="section-title">Games</h1>
+      <p class="section-sub">Koi bhi game select karo aur seedha yahan khelo.</p>
+    </div>
 
-    <main class="main">
-      <div class="chips">
-        <button class="chip" data-id="dQw4w9WgXcQ" type="button">Demo Track 1</button>
-        <button class="chip" data-id="jfKfPfyJRdk" type="button">Lo-Fi Radio</button>
+    <div class="games-grid">
+      <div id="cardSnake" class="game-card active">
+        <div class="game-icon">🐍</div>
+        <div class="game-name">Snake</div>
+        <div class="game-desc">Classic black-screen arcade snake. Arrow keys ya touch pad se control karo.</div>
+        <span class="play-tag">Play Now</span>
       </div>
 
-      <section class="player-card">
-        <div class="video-stage">
-          <iframe
-            id="playerFrame"
-            src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
-            title="YouTube Player"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        </div>
-        <div class="meta-bar">
-          <div>
-            <div id="nowTitle" class="video-title">Video ID: dQw4w9WgXcQ</div>
-            <div id="nowStatus" class="video-sub">YouTube link paste karke Play dabao.</div>
-          </div>
-          <button id="saveBtn" class="pill-action" type="button">+ Save Link</button>
-        </div>
-      </section>
+      <div id="cardTTT" class="game-card">
+        <div class="game-icon">❌⭕</div>
+        <div class="game-name">Tic-Tac-Toe</div>
+        <div class="game-desc">Quick 2-player X aur O match.</div>
+        <span class="play-tag">Play Now</span>
+      </div>
+    </div>
 
-      <div id="savedContainer" class="saved-list"></div>
-    </main>
-  </div>
+    <!-- Snake Arena -->
+    <section id="snakeSection" class="arena">
+      <div class="arena-head">
+        <div id="snakeScore" class="score-pill">Score: 0 | Best: 0</div>
+        <button id="snakeRestart" class="btn" type="button">Restart</button>
+      </div>
+
+      <canvas id="snakeCanvas" width="320" height="320"></canvas>
+
+      <div class="dpad">
+        <div></div>
+        <button type="button" data-dir="UP">▲</button>
+        <div></div>
+        <button type="button" data-dir="LEFT">◀</button>
+        <button type="button" data-dir="DOWN">▼</button>
+        <button type="button" data-dir="RIGHT">▶</button>
+      </div>
+    </section>
+
+    <!-- Tic Tac Toe Arena -->
+    <section id="tttSection" class="arena hidden">
+      <div class="arena-head">
+        <div id="tttStatus" class="score-pill">Turn: X</div>
+        <button id="tttRestart" class="btn" type="button">Reset</button>
+      </div>
+      <div id="tttBoard" class="ttt-board"></div>
+    </section>
+  </main>
 
   <script>
-    const UI = {
-      hinglish: {
-        title: "Aman Tube",
-        home: "Home",
-        music: "Music",
-        saved: "Saved",
-        ph: "YouTube link ya Video ID paste karo...",
-        play: "Play",
-        save: "+ Save Link",
-        savedBadge: "Saved",
-        ready: "YouTube link paste karke Play dabao.",
-        playing: "Chal raha hai — Video ID: ",
-        bad: "Sahi YouTube link ya 11-letter Video ID daalo."
-      },
-      hi: {
-        title: "अमन ट्यूब",
-        home: "होम",
-        music: "संगीत",
-        saved: "सहेजे गए",
-        ph: "यूट्यूब लिंक या वीडियो ID पेस्ट करें...",
-        play: "चलाएं",
-        save: "+ लिंक सेव करें",
-        savedBadge: "सेव हो गया",
-        ready: "यूट्यूब लिंक डालकर चलाएं दबाएं।",
-        playing: "चल रहा है — वीडियो ID: ",
-        bad: "कृपया सही यूट्यूब लिंक या 11 अक्षरों की वीडियो ID डालें।"
-      },
-      en: {
-        title: "Aman Tube",
-        home: "Home",
-        music: "Music",
-        saved: "Saved",
-        ph: "Paste a YouTube link or Video ID...",
-        play: "Play",
-        save: "+ Save Link",
-        savedBadge: "Saved",
-        ready: "Paste a YouTube link and press Play.",
-        playing: "Now playing — Video ID: ",
-        bad: "Enter a valid YouTube URL or 11-character Video ID."
-      }
-    };
+    const cardSnake = document.getElementById("cardSnake");
+    const cardTTT = document.getElementById("cardTTT");
+    const snakeSection = document.getElementById("snakeSection");
+    const tttSection = document.getElementById("tttSection");
 
-    const STORAGE_KEY = "aman_tube_saved_v1";
-    let lang = "hinglish";
-    let currentId = "dQw4w9WgXcQ";
-    let savedList = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-
-    const appTitle = document.getElementById("appTitle");
-    const navHome = document.getElementById("navHome");
-    const navMusic = document.getElementById("navMusic");
-    const navSaved = document.getElementById("navSaved");
-    const linkForm = document.getElementById("linkForm");
-    const linkInput = document.getElementById("linkInput");
-    const playBtn = document.getElementById("playBtn");
-    const langSelect = document.getElementById("langSelect");
-    const playerFrame = document.getElementById("playerFrame");
-    const nowTitle = document.getElementById("nowTitle");
-    const nowStatus = document.getElementById("nowStatus");
-    const saveBtn = document.getElementById("saveBtn");
-    const savedContainer = document.getElementById("savedContainer");
-
-    function extractId(raw) {
-      const s = (raw || "").trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-      try {
-        const u = new URL(s);
-        if (u.hostname.includes("youtu.be")) return u.pathname.replace("/", "").slice(0, 11);
-        if (u.searchParams.get("v")) return u.searchParams.get("v").slice(0, 11);
-        const parts = u.pathname.split("/").filter(Boolean);
-        const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
-        if (idx !== -1 && parts[idx + 1]) return parts[idx + 1].slice(0, 11);
-      } catch {}
-      const m = s.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
+    function switchGame(name) {
+      const isSnake = name === "snake";
+      cardSnake.classList.toggle("active", isSnake);
+      cardTTT.classList.toggle("active", !isSnake);
+      snakeSection.classList.toggle("hidden", !isSnake);
+      tttSection.classList.toggle("hidden", isSnake);
     }
 
-    function loadVideo(id) {
-      const t = UI[lang];
-      if (!id) {
-        nowStatus.textContent = t.bad;
+    cardSnake.addEventListener("click", () => switchGame("snake"));
+    cardTTT.addEventListener("click", () => switchGame("ttt"));
+
+    /* --- SNAKE GAME --- */
+    const canvas = document.getElementById("snakeCanvas");
+    const ctx = canvas.getContext("2d");
+    const snakeScoreEl = document.getElementById("snakeScore");
+    const snakeRestartBtn = document.getElementById("snakeRestart");
+
+    const BOX = 16;
+    const CELLS = canvas.width / BOX;
+    let snake = [];
+    let dir = "RIGHT";
+    let nextDir = "RIGHT";
+    let food = { x: 10, y: 10 };
+    let score = 0;
+    let best = Number(localStorage.getItem("aman_snake_best") || 0);
+    let gameOver = false;
+
+    function spawnFood() {
+      food = {
+        x: Math.floor(Math.random() * CELLS),
+        y: Math.floor(Math.random() * CELLS)
+      };
+    }
+
+    function resetSnake() {
+      snake = [
+        { x: 6, y: 10 },
+        { x: 5, y: 10 },
+        { x: 4, y: 10 }
+      ];
+      dir = "RIGHT";
+      nextDir = "RIGHT";
+      score = 0;
+      gameOver = false;
+      spawnFood();
+      updateScoreText();
+    }
+
+    function updateScoreText() {
+      snakeScoreEl.textContent = gameOver
+        ? `Game Over! Score: ${score} | Best: ${best}`
+        : `Score: ${score} | Best: ${best}`;
+    }
+
+    function setDirection(newDir) {
+      if (newDir === "UP" && dir !== "DOWN") nextDir = "UP";
+      if (newDir === "DOWN" && dir !== "UP") nextDir = "DOWN";
+      if (newDir === "LEFT" && dir !== "RIGHT") nextDir = "LEFT";
+      if (newDir === "RIGHT" && dir !== "LEFT") nextDir = "RIGHT";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") setDirection("UP");
+      if (e.key === "ArrowDown") setDirection("DOWN");
+      if (e.key === "ArrowLeft") setDirection("LEFT");
+      if (e.key === "ArrowRight") setDirection("RIGHT");
+    });
+
+    document.querySelectorAll(".dpad button").forEach((btn) => {
+      btn.addEventListener("click", () => setDirection(btn.dataset.dir));
+    });
+
+    snakeRestartBtn.addEventListener("click", resetSnake);
+
+    function stepSnake() {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Food
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(food.x * BOX + 2, food.y * BOX + 2, BOX - 4, BOX - 4);
+
+      // Draw Snake
+      snake.forEach((seg, i) => {
+        ctx.fillStyle = i === 0 ? "#ffffff" : "#888888";
+        ctx.fillRect(seg.x * BOX + 1, seg.y * BOX + 1, BOX - 2, BOX - 2);
+      });
+
+      if (gameOver) return;
+
+      dir = nextDir;
+      const head = { ...snake[0] };
+      if (dir === "UP") head.y -= 1;
+      if (dir === "DOWN") head.y += 1;
+      if (dir === "LEFT") head.x -= 1;
+      if (dir === "RIGHT") head.x += 1;
+
+      const hitWall = head.x < 0 || head.x >= CELLS || head.y < 0 || head.y >= CELLS;
+      const hitSelf = snake.some((s) => s.x === head.x && s.y === head.y);
+
+      if (hitWall || hitSelf) {
+        gameOver = true;
+        updateScoreText();
         return;
       }
-      currentId = id;
-      playerFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-      nowTitle.textContent = `Video ID: ${id}`;
-      nowStatus.textContent = `${t.playing}${id}`;
-    }
 
-    function applyLang() {
-      const t = UI[lang];
-      appTitle.textContent = t.title;
-      navHome.textContent = t.home;
-      navMusic.textContent = t.music;
-      navSaved.textContent = `${t.saved} (${savedList.length})`;
-      linkInput.placeholder = t.ph;
-      playBtn.textContent = t.play;
-      saveBtn.textContent = t.save;
-      nowStatus.textContent = t.ready;
-    }
-
-    function renderSaved() {
-      savedContainer.innerHTML = "";
-      savedList.forEach((id) => {
-        const row = document.createElement("div");
-        row.className = "saved-item";
-        row.innerHTML = `<span>▶ ${id}</span><span style="color:#aaa;">Open</span>`;
-        row.addEventListener("click", () => loadVideo(id));
-        savedContainer.appendChild(row);
-      });
-    }
-
-    langSelect.addEventListener("change", () => {
-      lang = langSelect.value;
-      applyLang();
-    });
-
-    linkForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      loadVideo(extractId(linkInput.value));
-    });
-
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => loadVideo(chip.dataset.id));
-    });
-
-    document.querySelectorAll(".side-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".side-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        if (btn.dataset.tab === "music") {
-          loadVideo("jfKfPfyJRdk");
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score += 1;
+        if (score > best) {
+          best = score;
+          localStorage.setItem("aman_snake_best", String(best));
         }
-      });
-    });
-
-    saveBtn.addEventListener("click", () => {
-      if (!currentId) return;
-      if (!savedList.includes(currentId)) {
-        savedList.unshift(currentId);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedList));
-        renderSaved();
-        applyLang();
+        spawnFood();
+        updateScoreText();
+      } else {
+        snake.pop();
       }
-      saveBtn.textContent = UI[lang].savedBadge;
-      setTimeout(() => {
-        saveBtn.textContent = UI[lang].save;
-      }, 1200);
+    }
+
+    resetSnake();
+    setInterval(stepSnake, 130);
+
+    /* --- TIC TAC TOE --- */
+    const tttBoard = document.getElementById("tttBoard");
+    const tttStatus = document.getElementById("tttStatus");
+    const tttRestart = document.getElementById("tttRestart");
+
+    let cells = Array(9).fill("");
+    let turn = "X";
+    let tttDone = false;
+
+    const WINS = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function renderTTT() {
+      tttBoard.innerHTML = "";
+      cells.forEach((val, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ttt-cell";
+        btn.textContent = val;
+        btn.addEventListener("click", () => handleTTTMove(idx));
+        tttBoard.appendChild(btn);
+      });
+    }
+
+    function handleTTTMove(idx) {
+      if (tttDone || cells[idx]) return;
+      cells[idx] = turn;
+      const won = WINS.some(([a, b, c]) => cells[a] && cells[a] === cells[b] && cells[a] === cells[c]);
+      if (won) {
+        tttStatus.textContent = `Winner: ${turn}`;
+        tttDone = true;
+      } else if (cells.every(Boolean)) {
+        tttStatus.textContent = "Draw!";
+        tttDone = true;
+      } else {
+        turn = turn === "X" ? "O" : "X";
+        tttStatus.textContent = `Turn: ${turn}`;
+      }
+      renderTTT();
+    }
+
+    tttRestart.addEventListener("click", () => {
+      cells = Array(9).fill("");
+      turn = "X";
+      tttDone = false;
+      tttStatus.textContent = "Turn: X";
+      renderTTT();
     });
 
-    applyLang();
-    renderSaved();
+    renderTTT();
   </script>
 </body>
 </html>
